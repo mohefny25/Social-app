@@ -1,0 +1,181 @@
+import 'dart:async';
+
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:social_app/cubit/cubit.dart';
+import 'package:social_app/cubit/states.dart';
+import 'package:social_app/modules/feeds/feeds_screen.dart';
+import 'package:social_app/modules/login/login_screen.dart';
+import 'package:social_app/modules/new_post/new_post_screen.dart';
+import 'package:social_app/shared/cache_helper.dart';
+import 'package:social_app/shared/components.dart';
+
+class LayoutScreen extends StatefulWidget {
+  const LayoutScreen({super.key});
+
+  @override
+  State<LayoutScreen> createState() => _LayoutScreenState();
+}
+
+class _LayoutScreenState extends State<LayoutScreen> {
+  late bool _isEmailVerified;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _isEmailVerified = FirebaseAuth.instance.currentUser?.emailVerified ?? false;
+
+    // Start checking for email verification
+    if (!_isEmailVerified) {
+      _startVerificationCheck();
+    }
+  }
+
+  void _startVerificationCheck() {
+    _timer = Timer.periodic(Duration(seconds: 3), (timer) async {
+      await FirebaseAuth.instance.currentUser?.reload();
+      final currentUser = FirebaseAuth.instance.currentUser;
+
+      if (currentUser?.emailVerified == true) {
+        if (mounted) {
+          setState(() {
+            _isEmailVerified = true;
+          });
+          timer.cancel();
+          showSnakBar(
+            context: context,
+            msg: "Email verified successfully!",
+            color: Colors.green,
+          );
+          SocialCubit.get(context).emailVerified();
+        }
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+
+    return BlocConsumer<SocialCubit, States>(
+      listener: (context, state) {
+        if(state is NewPostState){
+          navigateTo(context, NewPostScreen());
+        }
+
+        // TODO: implement listener
+      },
+      builder: (context, state) {
+        SocialCubit cubit = SocialCubit.get(context);
+        return Scaffold(
+          bottomNavigationBar: BottomNavigationBar(
+            onTap: (index){
+              cubit.changeBottomNavigation(index);
+            },
+            currentIndex: cubit.currentIndex,
+
+              items: [
+                BottomNavigationBarItem(icon: Icon(Icons.home),label: cubit.titles[0]),
+                BottomNavigationBarItem(icon: Icon(Icons.wechat_sharp),label: cubit.titles[1]),
+                BottomNavigationBarItem(icon: Icon(Icons.post_add),label: cubit.titles[2]),
+                BottomNavigationBarItem(icon: Icon(Icons.person),label: cubit.titles[3]),
+                BottomNavigationBarItem(icon: Icon(Icons.settings),label: cubit.titles[4]),
+
+
+          ]),
+          appBar: AppBar(
+            toolbarHeight: 40,
+            actions: [
+              IconButton(onPressed: (){}, icon: Icon(Icons.notifications)),
+
+              IconButton(onPressed: (){
+                cubit.changeThemeMode();
+              },
+                  icon: cubit.isDarkMode?
+                  Icon(Icons.light_mode_rounded):
+                  Icon(Icons.dark_mode)),
+              IconButton(
+                onPressed: () async{
+
+                  await CacheHelper.clearData().then((value){
+                    navigateToAndReplace(context, LoginScreen());
+                  });
+
+                },
+                icon: Icon(Icons.logout),
+              ),
+
+            ],
+            title: Text(cubit.titles[cubit.currentIndex]),
+          ),
+          body: _isEmailVerified?
+          cubit.screens[cubit.currentIndex] :Container(
+        color: Colors.amber.withOpacity(0.6),
+        height: 45,
+        child: Padding(
+        padding: const EdgeInsets.all(5.0),
+        child: Row(
+        children: [
+        Icon(Icons.warning_amber),
+        SizedBox(width: 15),
+        Text("Please verify your email"),
+        Spacer(),
+        defaultTextButton(
+        onPressed: () {
+        FirebaseAuth.instance.currentUser
+            ?.sendEmailVerification()
+            .then((value) {
+        showSnakBar(
+        context: context,
+        msg: "Check your mail",
+        color: Colors.amber,
+        );
+        }).catchError((error) {
+        if (kDebugMode) {
+        print(error.toString());
+        }
+        });
+        },
+        text: "SEND",
+        ),
+        SizedBox(width: 10),
+        IconButton(
+        onPressed: () async {
+        await FirebaseAuth.instance.currentUser?.reload();
+        final currentUser = FirebaseAuth.instance.currentUser;
+
+        if (mounted) {
+        setState(() {
+        _isEmailVerified = currentUser?.emailVerified ?? false;
+        });
+
+        if (_isEmailVerified) {
+        showSnakBar(
+        context: context,
+        msg: "Email verified!",
+        color: Colors.green,
+        );
+        }
+        }
+        },
+        icon: Icon(Icons.refresh),
+        iconSize: 20,
+        ),
+        ],
+        ),
+        ),
+        ),
+        );
+      },
+    );
+  }
+}

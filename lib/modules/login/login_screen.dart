@@ -1,0 +1,113 @@
+import 'dart:math';
+
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:social_app/layout/layout_screen.dart';
+import 'package:social_app/modules/login/login_cubit.dart';
+import 'package:social_app/modules/login/login_states.dart';
+import 'package:social_app/modules/register/register_screen.dart';
+import 'package:social_app/shared/cache_helper.dart';
+import 'package:social_app/shared/components.dart';
+
+class LoginScreen extends StatelessWidget {
+   LoginScreen({super.key});
+TextEditingController emailController= TextEditingController();
+   TextEditingController passwordController= TextEditingController();
+   var formKey = GlobalKey<FormState>();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+  create: (context) => LoginCubit(),
+  child: BlocConsumer<LoginCubit, LoginStates>(
+  listener: (context, state) {
+    if(state is LoginErrorState){
+      showSnakBar(context:context,msg: state.error, color: Colors.red);
+    }
+    if(state is LoginSuccessState){
+      CacheHelper.saveData(key: "uId", value: state.uId).then((value){
+        navigateToAndReplace(context, LayoutScreen());
+
+      });
+
+    }
+    // TODO: implement listener
+  },
+  builder: (context, state) {
+    LoginCubit cubit =LoginCubit.get(context);
+    return Scaffold(
+      body: Padding(
+        padding: const EdgeInsets.all(20.0),
+        child: Form(
+          key: formKey,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+
+              Text("login".toUpperCase(),style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 30
+              ),),
+              SizedBox(height: 5,),
+              Text("Login now to communicate with friend",style: TextStyle(
+                color: Colors.grey
+              ),),
+              SizedBox(height: 10,),
+              defaultFormField(
+                  controller: emailController,
+                  type: TextInputType.emailAddress,
+                  validate: (value){
+                    if(value.isEmpty || value == null){
+                      return"Please enter the email";
+                    }return null;
+                  },
+                  label: "Email",
+                  prefix: Icons.email),
+              SizedBox(height: 10,),
+              defaultFormField(
+                maxLines: 1,
+                  controller: passwordController,
+                  type: TextInputType.text,
+                  validate: (value){
+                    if(value.isEmpty || value == null){
+                      return"Please enter the password";
+                    }return null;
+                  },
+                  label: "Password",
+                  prefix: Icons.lock,
+                  isPasswordHidden: cubit.passwordVisible,
+                  suffix: cubit.suffix,
+                  suffixPressed: (){
+                    cubit.changePasswordVisibility();
+                  }),
+              SizedBox(height: 10,),
+              defaultButton(function: (){
+                if(formKey.currentState!.validate()){
+                  cubit.loginUser(
+                      email: emailController.text,
+                      password: passwordController.text);
+
+                }
+              }, text: "LOGIN"),
+              Row(
+                children: [
+                  Text("If you don't have an account "),
+                  defaultTextButton(
+                      onPressed: (){
+                    navigateToAndReplace(context, RegisterScreen());
+                  }, text: "Register now".toUpperCase())
+                ],
+              )
+            ],
+          ),
+        ),
+      ),
+    );
+  },
+),
+);
+  }
+}

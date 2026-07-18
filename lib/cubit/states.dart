@@ -129,11 +129,5 @@ class AddReplyErrorState extends States {
   final String error;
   AddReplyErrorState(this.error);
 }
-class SendMessageSuccessState extends States{}
-class SendMessageErrorState extends States{
-  final String error;
-  SendMessageErrorState(this.error);
-}
-class GetMessageSuccessState extends States{}
 
 

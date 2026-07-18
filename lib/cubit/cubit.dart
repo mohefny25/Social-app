@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -9,11 +8,9 @@ import 'package:image_picker/image_picker.dart';
 import 'package:social_app/core/utils/app_logger.dart';
 import 'package:social_app/cubit/states.dart';
 import 'package:social_app/features/authentication/data/auth_repository.dart';
-import 'package:social_app/features/chat/data/chat_repository.dart';
 import 'package:social_app/features/posts/data/post_repository.dart';
 import 'package:social_app/features/users/data/user_repository.dart';
 import 'package:social_app/models/comment_model.dart';
-import 'package:social_app/models/message_model.dart';
 import 'package:social_app/models/post_model.dart';
 import 'package:social_app/models/user_model.dart';
 import 'package:social_app/modules/chats/chats_screen.dart';
@@ -34,17 +31,14 @@ class SocialCubit extends Cubit<States> {
     AuthRepository? authRepository,
     UserRepository? userRepository,
     PostRepository? postRepository,
-    ChatRepository? chatRepository,
   })  : _authRepository = authRepository ?? AuthRepository(),
         _userRepository = userRepository ?? UserRepository(),
         _postRepository = postRepository ?? PostRepository(),
-        _chatRepository = chatRepository ?? ChatRepository(),
         super(InitialState());
 
   final AuthRepository _authRepository;
   final UserRepository _userRepository;
   final PostRepository _postRepository;
-  final ChatRepository _chatRepository;
 
   static SocialCubit get(context) => BlocProvider.of(context);
 
@@ -482,55 +476,4 @@ class SocialCubit extends Cubit<States> {
     }
   }
 
-  // ---------------------------------------------------------------------------
-  // Chat
-  // ---------------------------------------------------------------------------
-  Future<void> sendMessage({
-    required String receiverId,
-    required String dateTime,
-    required String text,
-  }) async {
-    final message = MessageModel(
-      text: text,
-      receiverId: receiverId,
-      senderId: userModel?.uId ?? "",
-      dateTime: dateTime,
-    );
-    try {
-      await _chatRepository.sendMessage(
-        senderId: userModel?.uId ?? '',
-        receiverId: receiverId,
-        message: message,
-      );
-      emit(SendMessageSuccessState());
-    } catch (error) {
-      AppLogger.error('sendMessage failed', error: error);
-      emit(SendMessageErrorState(error.toString()));
-    }
-  }
-
-  List<MessageModel> messages = [];
-  StreamSubscription<List<MessageModel>>? _messagesSubscription;
-
-  /// Streams the conversation with [receiverId]. Any previous subscription is
-  /// cancelled first to avoid leaking listeners.
-  Future<void> getMessages({required String receiverId}) async {
-    await _messagesSubscription?.cancel();
-    messages = [];
-    _messagesSubscription = _chatRepository
-        .messages(userId: userModel?.uId ?? '', peerId: receiverId)
-        .listen((event) {
-      messages = event;
-      emit(GetMessageSuccessState());
-    }, onError: (Object error) {
-      AppLogger.error('getMessages failed', error: error);
-      emit(SendMessageErrorState(error.toString()));
-    });
-  }
-
-  @override
-  Future<void> close() {
-    _messagesSubscription?.cancel();
-    return super.close();
-  }
 }

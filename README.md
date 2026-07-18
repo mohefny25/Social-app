@@ -113,12 +113,29 @@ lib/
 
 ## 📸 Screenshots
 
-> _Screenshots will be added here._ Place images under `docs/screenshots/` and
-> reference them, e.g.:
+### 🌞 Light Theme
 
-| Login | Feed | Chat | Profile |
-|-------|------|------|---------|
-| _tbd_ | _tbd_ | _tbd_ | _tbd_ |
+| News Feed | New Post | Chats |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/light/news_feed.png" width="230"/> | <img src="docs/screenshots/light/new_post.png" width="230"/> | <img src="docs/screenshots/light/chats.png" width="230"/> |
+
+| Profile | Edit Profile | Profile Updated |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/light/profile.png" width="230"/> | <img src="docs/screenshots/light/change_profile.png" width="230"/> | <img src="docs/screenshots/light/profile_changed.png" width="230"/> |
+
+| Email Verification |
+|:---:|
+| <img src="docs/screenshots/light/confirm_your_email.png" width="230"/> |
+
+### 🌙 Dark Theme
+
+| Login | Register | News Feed |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/dark/login.png" width="230"/> | <img src="docs/screenshots/dark/register.png" width="230"/> | <img src="docs/screenshots/dark/news_feed.png" width="230"/> |
+
+| Posts in Feed | Profile |
+|:---:|:---:|
+| <img src="docs/screenshots/dark/posts_in_news_feed.png" width="230"/> | <img src="docs/screenshots/dark/profile.png" width="230"/> |
 
 ---
 
@@ -158,7 +175,7 @@ your own backend, replace them with your project's configuration:
    - **Cloud Messaging** (optional, for push notifications)
 4. Add **Firestore & Storage security rules** before any real deployment
    (owner-based writes, auth-required reads). _Rules are not yet included in this
-   repo — see the roadmap in `CLAUDE.md`._
+   repo — see the **Roadmap** section below._
 
 > **Note:** Firebase client keys in `google-services.json` / `firebase_options.dart`
 > are not secrets; access is meant to be controlled by security rules.
@@ -203,7 +220,7 @@ flutter build apk --debug
 
 ## 🗺️ Roadmap
 
-See [`CLAUDE.md`](CLAUDE.md) for the full technical roadmap. Highlights:
+Planned improvements:
 
 - Add `firestore.rules` + `storage.rules`.
 - Finish splitting the shared `SocialCubit` into per-feature cubits.

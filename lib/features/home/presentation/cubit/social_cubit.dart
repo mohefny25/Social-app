@@ -50,7 +50,12 @@ class SocialCubit extends Cubit<States> {
   Future<void> getUserData() async {
     emit(GetUserLoadingState());
     try {
-      userModel = await _userRepository.getUser(uId ?? '');
+      // Prefer the live signed-in uid; fall back to the cached global id.
+      // Keeps `uId` in sync when a login happened within the session (the
+      // global is only set at cold start in main()).
+      final id = _authRepository.currentUser?.uid ?? uId ?? '';
+      uId = id;
+      userModel = await _userRepository.getUser(id);
       emit(GetUserSuccessState());
     } catch (error) {
       AppLogger.error('getUserData failed', error: error);

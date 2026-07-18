@@ -6,8 +6,8 @@ import 'package:social_app/cubit/cubit.dart';
 import 'package:social_app/cubit/states.dart';
 import 'package:social_app/models/post_model.dart';
 import 'package:social_app/modules/feeds/comments_screen.dart';
-import 'package:social_app/shared/components.dart';
-import 'package:social_app/shared/widgets/expandable_text.dart';
+import 'package:social_app/core/widgets/components.dart';
+import 'package:social_app/core/widgets/expandable_text.dart';
 
 class FeedsScreen extends StatefulWidget {
   const FeedsScreen({super.key});

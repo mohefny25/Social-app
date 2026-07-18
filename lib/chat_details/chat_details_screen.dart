@@ -6,8 +6,8 @@ import 'package:social_app/features/chat/presentation/chat_cubit.dart';
 import 'package:social_app/features/chat/presentation/chat_states.dart';
 import 'package:social_app/models/message_model.dart';
 import 'package:social_app/models/user_model.dart';
-import 'package:social_app/shared/constants.dart';
-import 'package:social_app/shared/widgets/conditional_builder.dart';
+import 'package:social_app/core/constants/constants.dart';
+import 'package:social_app/core/widgets/conditional_builder.dart';
 
 class ChatDetailsScreen extends StatefulWidget {
   final UserModel? userModel;

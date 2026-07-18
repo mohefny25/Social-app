@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:social_app/cubit/cubit.dart';
 import 'package:social_app/cubit/states.dart';
 import 'package:social_app/models/comment_model.dart';
-import 'package:social_app/shared/components.dart';
+import 'package:social_app/core/widgets/components.dart';
 
 class CommentsScreen extends StatelessWidget {
   final String postId;

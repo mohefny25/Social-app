@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:social_app/cubit/cubit.dart';
 import 'package:social_app/modules/feeds/feeds_screen.dart';
-import 'package:social_app/shared/components.dart';
+import 'package:social_app/core/widgets/components.dart';
 
-import '../../cubit/states.dart';
-import '../../shared/widgets/custom_rectangular_progress_indicator.dart';
+import 'package:social_app/cubit/states.dart';
+import 'package:social_app/core/widgets/custom_rectangular_progress_indicator.dart';
 
 class NewPostScreen extends StatelessWidget {
    NewPostScreen({super.key});

@@ -5,8 +5,8 @@ import 'package:social_app/layout/layout_screen.dart';
 import 'package:social_app/features/authentication/presentation/login_cubit.dart';
 import 'package:social_app/features/authentication/presentation/login_states.dart';
 import 'package:social_app/features/authentication/presentation/register_screen.dart';
-import 'package:social_app/shared/cache_helper.dart';
-import 'package:social_app/shared/components.dart';
+import 'package:social_app/core/cache/cache_helper.dart';
+import 'package:social_app/core/widgets/components.dart';
 
 class LoginScreen extends StatelessWidget {
    LoginScreen({super.key});

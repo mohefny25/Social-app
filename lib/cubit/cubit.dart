@@ -18,7 +18,7 @@ import 'package:social_app/modules/feeds/feeds_screen.dart';
 import 'package:social_app/modules/new_post/new_post_screen.dart';
 import 'package:social_app/modules/settings/settings_screen.dart';
 import 'package:social_app/modules/users/users_screen.dart';
-import 'package:social_app/shared/constants.dart';
+import 'package:social_app/core/constants/constants.dart';
 
 /// App-level cubit for the authenticated shell (feed, users, chat, profile,
 /// theme, navigation).

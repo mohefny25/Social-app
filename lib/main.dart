@@ -5,8 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:social_app/core/utils/app_logger.dart';
 import 'package:social_app/layout/layout_screen.dart';
 import 'package:social_app/features/authentication/presentation/login_screen.dart';
-import 'package:social_app/shared/cache_helper.dart';
-import 'package:social_app/shared/constants.dart';
+import 'package:social_app/core/cache/cache_helper.dart';
+import 'package:social_app/core/constants/constants.dart';
 
 import 'firebase_options.dart';
 import 'my_app.dart';

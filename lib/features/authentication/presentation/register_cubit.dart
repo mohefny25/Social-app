@@ -4,8 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:social_app/core/utils/app_logger.dart';
 import 'package:social_app/features/authentication/data/auth_repository.dart';
 import 'package:social_app/features/authentication/presentation/register_states.dart';
-import 'package:social_app/shared/cache_helper.dart';
-import 'package:social_app/shared/constants.dart' as constants;
+import 'package:social_app/core/cache/cache_helper.dart';
+import 'package:social_app/core/constants/constants.dart' as constants;
 
 class RegisterCubit extends Cubit<RegisterStates> {
   RegisterCubit({AuthRepository? authRepository})

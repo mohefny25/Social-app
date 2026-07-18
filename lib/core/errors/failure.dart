@@ -1,5 +1,4 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_core/firebase_core.dart';
 
 /// A domain-level error type that hides Firebase/plugin specifics from the
 /// presentation layer. Repositories translate low-level exceptions into a

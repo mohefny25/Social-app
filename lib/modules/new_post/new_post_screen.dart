@@ -23,7 +23,6 @@ class NewPostScreen extends StatelessWidget {
       builder: (context, state) {
         SocialCubit cubit =SocialCubit.get(context);
         var postImage = cubit.postImage;
-        var postModel =cubit.postModel;
         return Scaffold(
           appBar: defaultAppBar(
               context: context,

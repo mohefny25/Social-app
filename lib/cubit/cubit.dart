@@ -1,14 +1,17 @@
-
 import 'dart:async';
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
+
 import 'package:social_app/core/utils/app_logger.dart';
 import 'package:social_app/cubit/states.dart';
+import 'package:social_app/features/authentication/data/auth_repository.dart';
+import 'package:social_app/features/chat/data/chat_repository.dart';
+import 'package:social_app/features/posts/data/post_repository.dart';
+import 'package:social_app/features/users/data/user_repository.dart';
 import 'package:social_app/models/comment_model.dart';
 import 'package:social_app/models/message_model.dart';
 import 'package:social_app/models/post_model.dart';
@@ -19,215 +22,201 @@ import 'package:social_app/modules/new_post/new_post_screen.dart';
 import 'package:social_app/modules/settings/settings_screen.dart';
 import 'package:social_app/modules/users/users_screen.dart';
 import 'package:social_app/shared/constants.dart';
-import 'package:firebase_storage/firebase_storage.dart' as firebase_storage;
 
-class SocialCubit extends Cubit<States>{
-  SocialCubit():super(InitialState());
+/// App-level cubit for the authenticated shell (feed, users, chat, profile,
+/// theme, navigation).
+///
+/// All Firebase access is delegated to repositories; this cubit only holds
+/// state and orchestrates calls. (Comment operations are the remaining
+/// exception, pending verification of the comments screen queries.)
+class SocialCubit extends Cubit<States> {
+  SocialCubit({
+    AuthRepository? authRepository,
+    UserRepository? userRepository,
+    PostRepository? postRepository,
+    ChatRepository? chatRepository,
+  })  : _authRepository = authRepository ?? AuthRepository(),
+        _userRepository = userRepository ?? UserRepository(),
+        _postRepository = postRepository ?? PostRepository(),
+        _chatRepository = chatRepository ?? ChatRepository(),
+        super(InitialState());
 
-  static SocialCubit get(context)=>BlocProvider.of(context);
+  final AuthRepository _authRepository;
+  final UserRepository _userRepository;
+  final PostRepository _postRepository;
+  final ChatRepository _chatRepository;
 
+  static SocialCubit get(context) => BlocProvider.of(context);
+
+  // ---------------------------------------------------------------------------
+  // Current user
+  // ---------------------------------------------------------------------------
   UserModel? userModel;
-  void getUserData(){
+
+  Future<void> getUserData() async {
     emit(GetUserLoadingState());
-    FirebaseFirestore.instance
-        .collection("user")
-        .doc(uId).get().then((value){
-      if(value.data()!=null) {
-        userModel = UserModel.fromJson(value.data()??{"":""});
-      }
+    try {
+      userModel = await _userRepository.getUser(uId ?? '');
       emit(GetUserSuccessState());
-    }).catchError((error){
+    } catch (error) {
       AppLogger.error('getUserData failed', error: error);
       emit(GetUserErrorState(error.toString()));
-    });
-  }
-void emailVerified(){
-
-    if(FirebaseAuth.instance.currentUser?.emailVerified??false){
-      FirebaseFirestore.instance
-          .collection('user')
-          .doc(uId)
-          .update({'isEmailVerified':true})
-          .then((value){
-            emit(EmailVerifySuccessState());
-      })
-          .catchError((error){
-        if (error is FirebaseException) {
-          emit(EmailVerifyErrorState(error.message ?? error.code));
-        } else {
-          emit(EmailVerifyErrorState(error.toString()));
-        }
-
-      });
     }
-}
-int currentIndex=0;
-   List<Widget> screens=[
-     const FeedsScreen(),
-     ChatsScreen(),
-     NewPostScreen(),
-     const UsersScreen(),
-     const SettingsScreen()
-   ];
-   List titles=[
-     "News Feed",
-     "Chats",
-     "Post",
-     "Users",
-     "Settings"
-   ];
-void changeBottomNavigation(int index){
-  if(index==1 ) {
-    users.clear();
-    getUsers();
   }
 
-  if(index==2){
-    emit(NewPostState());
-  }else{
-    currentIndex = index;
-    emit(ChangeBottomNavState());
+  Future<void> emailVerified() async {
+    if (!_authRepository.isEmailVerified) return;
+    try {
+      await _userRepository.markEmailVerified(uId ?? '');
+      emit(EmailVerifySuccessState());
+    } catch (error) {
+      emit(EmailVerifyErrorState(error.toString()));
+    }
   }
 
-}
- bool isDarkMode=false;
-void changeThemeMode(){
-  isDarkMode=!isDarkMode;
-  emit(ChangeThemeModeState());
-}
+  // ---------------------------------------------------------------------------
+  // Navigation & theme
+  // ---------------------------------------------------------------------------
+  int currentIndex = 0;
+  List<Widget> screens = [
+    const FeedsScreen(),
+    ChatsScreen(),
+    NewPostScreen(),
+    const UsersScreen(),
+    const SettingsScreen(),
+  ];
+  List titles = ["News Feed", "Chats", "Post", "Users", "Settings"];
+
+  void changeBottomNavigation(int index) {
+    if (index == 1) {
+      getUsers();
+    }
+    if (index == 2) {
+      emit(NewPostState());
+    } else {
+      currentIndex = index;
+      emit(ChangeBottomNavState());
+    }
+  }
+
+  bool isDarkMode = false;
+  void changeThemeMode() {
+    isDarkMode = !isDarkMode;
+    emit(ChangeThemeModeState());
+  }
+
+  // ---------------------------------------------------------------------------
+  // Profile / cover images
+  // ---------------------------------------------------------------------------
   File? profileImage;
-  ImagePicker  picker =ImagePicker();
+  ImagePicker picker = ImagePicker();
 
-  Future<void> getProfileImage()async{
-      emit(ProfileImagePickedLoadingState());
-    final pickedFile = await picker.pickImage(
-        source: ImageSource.gallery);
-    try{
-    if(pickedFile != null){
-      profileImage = File(pickedFile.path);
-      emit(ProfileImagePickedSuccessState());
-    }else{
-      AppLogger.debug('No profile image selected');
-      emit(ProfileImageNotPickedSuccessState());
-    }}catch(error){
+  Future<void> getProfileImage() async {
+    emit(ProfileImagePickedLoadingState());
+    final pickedFile = await picker.pickImage(source: ImageSource.gallery);
+    try {
+      if (pickedFile != null) {
+        profileImage = File(pickedFile.path);
+        emit(ProfileImagePickedSuccessState());
+      } else {
+        AppLogger.debug('No profile image selected');
+        emit(ProfileImageNotPickedSuccessState());
+      }
+    } catch (error) {
       emit(ProfileImagePickedErrorState(error.toString()));
     }
-
-
   }
+
   File? coverImage;
-  Future<void> getCoverImage()async{
+  Future<void> getCoverImage() async {
     emit(CoverImagePickedLoadingState());
     final pickedFile = await picker.pickImage(source: ImageSource.gallery);
-
-    try{
+    try {
       if (pickedFile != null) {
         coverImage = File(pickedFile.path);
         emit(CoverImagePickedSuccessState());
-      }else{
+      } else {
         AppLogger.debug('No cover image selected');
         emit(CoverImageNotPickedSuccessState());
       }
-    }catch(error){
+    } catch (error) {
       emit(CoverImagePickedErrorState(error.toString()));
-
     }
-
   }
 
   Future<void> uploadProfileImage({
     required String name,
     required String bio,
-    required String phone,})  async {
+    required String phone,
+  }) async {
     emit(ProfileImageUploadedLoadingState());
-        await firebase_storage.FirebaseStorage.instance
-          .ref()
-          .child("user/${Uri.file(profileImage!.path).pathSegments.last}")
-          .putFile(profileImage!).then((value){
-            value.ref.getDownloadURL().then((value){
-              updateUserData(name: name, bio: bio, phone: phone,profile: value);
-            }).catchError((error){
-              emit(ProfileImageUploadedErrorState(error.toString()));
-              AppLogger.error('uploadProfileImage: download URL failed', error: error);
-            });
-       }).catchError((error){
-         emit(ProfileImageUploadedErrorState(error.toString()));
-         AppLogger.error('uploadProfileImage failed', error: error);
-       });
+    try {
+      final url = await _userRepository.uploadUserImage(profileImage!);
+      await updateUserData(name: name, bio: bio, phone: phone, profile: url);
+    } catch (error) {
+      AppLogger.error('uploadProfileImage failed', error: error);
+      emit(ProfileImageUploadedErrorState(error.toString()));
+    }
   }
-  
+
   Future<void> uploadCoverImage({
     required String name,
     required String bio,
-    required String phone,})  async {
+    required String phone,
+  }) async {
     emit(CoverImageUploadedLoadingState());
-
-
-          await firebase_storage.FirebaseStorage.instance
-          .ref()
-          .child('user/${Uri.file(coverImage!.path).pathSegments.last}')
-          .putFile(coverImage!).then((value){
-            value.ref.getDownloadURL().then((value){
-              updateUserData(name: name, bio: bio, phone: phone,cover: value);
-            }).catchError((error){
-              emit(CoverImageUploadedErrorState(error.toString()));
-              AppLogger.error('uploadCoverImage: download URL failed', error: error);
-            });
-      }).catchError((error){
-        emit(CoverImageUploadedErrorState(error.toString()));
-        AppLogger.error('uploadCoverImage failed', error: error);
-      });
+    try {
+      final url = await _userRepository.uploadUserImage(coverImage!);
+      await updateUserData(name: name, bio: bio, phone: phone, cover: url);
+    } catch (error) {
+      AppLogger.error('uploadCoverImage failed', error: error);
+      emit(CoverImageUploadedErrorState(error.toString()));
+    }
   }
+
   Future<void> updateUserData({
     required String name,
     required String bio,
     required String phone,
     String? profile,
-    String? cover
-
-  })async{
-    UserModel model = UserModel(
-        uId: userModel?.uId,
-        name: name,
-        bio: bio,
-        phone: phone,
-        email: userModel?.email,
-        isEmailVerified: userModel?.isEmailVerified,
-        image: profile??userModel?.image,
-        cover: cover??userModel?.cover
+    String? cover,
+  }) async {
+    final model = UserModel(
+      uId: userModel?.uId,
+      name: name,
+      bio: bio,
+      phone: phone,
+      email: userModel?.email,
+      isEmailVerified: userModel?.isEmailVerified,
+      image: profile ?? userModel?.image,
+      cover: cover ?? userModel?.cover,
     );
-
-    await FirebaseFirestore.instance
-        .collection('user')
-        .doc(userModel?.uId)
-        .update(model.toMap())
-        .then((value) {
-      getUserData();
+    try {
+      await _userRepository.updateUser(model);
+      await getUserData();
       clearProfileAndCoverImageVariables();
       emit(UpdateUserSuccessState());
-    }).catchError((error) {
-      if (error is FirebaseException) {
-        emit(UpdateUserErrorState(error.message ?? error.code));
-      } else {
-        emit(UpdateUserErrorState(error.toString()));
-      }
-    });
+    } catch (error) {
+      emit(UpdateUserErrorState(error.toString()));
+    }
   }
 
   void clearProfileAndCoverImageVariables() {
     profileImage = null;
     coverImage = null;
-
   }
+
+  // ---------------------------------------------------------------------------
+  // Posts
+  // ---------------------------------------------------------------------------
   File? postImage;
-  Future<void> getPostImage()async{
+  Future<void> getPostImage() async {
     emit(PostImagePickedLoadingState());
-    final pickedFile =
-    await picker.pickImage(source: ImageSource.gallery);
-    if(pickedFile!=null){
+    final pickedFile = await picker.pickImage(source: ImageSource.gallery);
+    if (pickedFile != null) {
       postImage = File(pickedFile.path);
       emit(PostImagePickedSuccessState());
-    }else{
+    } else {
       AppLogger.debug('No post image selected');
       emit(PostImagePickedErrorState());
     }
@@ -236,85 +225,57 @@ void changeThemeMode(){
   Future<void> uploadPostImage({
     required String dateTime,
     required String text,
-
-})async{
+  }) async {
     emit(UploadPostImageLoadingState());
-    await firebase_storage.FirebaseStorage.instance
-    .ref()
-    .child('posts/${Uri.file(postImage!.path).pathSegments.last}')
-    .putFile(postImage!)
-    .then((value){
-      value.ref.getDownloadURL().then((value){
-        createPost(dateTime: dateTime, text: text,postImage: value);
-      }).catchError((error){
-        AppLogger.error('uploadPostImage: download URL failed', error: error);
-        emit(UploadPostImageErrorState(error.toString()));
-      });
-    }).catchError((error){
-      AppLogger.error('uploadPostImage: upload failed', error: error);
+    try {
+      final url = await _postRepository.uploadPostImage(postImage!);
+      await createPost(dateTime: dateTime, text: text, postImage: url);
+    } catch (error) {
+      AppLogger.error('uploadPostImage failed', error: error);
       emit(UploadPostImageErrorState(error.toString()));
-    });
+    }
+  }
 
-}
-
-  void clearPostImage(){
-    postImage=null;
+  void clearPostImage() {
+    postImage = null;
     emit(ClearPostImageState());
   }
-  PostModel? postModel;
+
   Future<void> createPost({
     required String dateTime,
     required String text,
-    String? postImage
-
-  })async{
+    String? postImage,
+  }) async {
     emit(CreatePostLoadingState());
-    PostModel model = PostModel(
-      uId:userModel?.uId,
-      name: userModel?.name??"user",
-      image: userModel?.image??"",
+    final model = PostModel(
+      uId: userModel?.uId,
+      name: userModel?.name ?? "user",
+      image: userModel?.image ?? "",
       dateTime: dateTime,
       text: text,
-      postImage: postImage??""
+      postImage: postImage ?? "",
     );
-    await FirebaseFirestore.instance
-        .collection('posts')
-        .add(model.toMap()).then((value){
+    try {
+      await _postRepository.createPost(model);
       emit(CreatePostSuccessState());
-    }).catchError((error){
-      emit(CreatePostErrorState(error.toString()));
+    } catch (error) {
       AppLogger.error('createPost failed', error: error);
-    });
+      emit(CreatePostErrorState(error.toString()));
+    }
   }
 
+  /// Index-aligned parallel lists: `posts[i]` <-> `postsId[i]` <-> `likes[i]`.
   List<PostModel> posts = [];
   List<String> postsId = [];
   List<int> likes = [];
 
-  /// Loads all posts (oldest first) together with each post's like count.
-  ///
-  /// The three parallel lists ([posts], [postsId], [likes]) are rebuilt from
-  /// scratch and stay index-aligned: `posts[i]` corresponds to `postsId[i]`
-  /// and `likes[i]`. Like counts are fetched with [Future.wait], which
-  /// preserves order, so there is no index race.
   Future<void> getPosts() async {
     emit(GetPostsLoadingState());
     try {
-      final snapshot = await FirebaseFirestore.instance
-          .collection('posts')
-          .orderBy('dateTime')
-          .get();
-
-      final likeSnapshots = await Future.wait(
-        snapshot.docs.map((doc) => doc.reference.collection('likes').get()),
-      );
-
-      posts = [
-        for (final doc in snapshot.docs) PostModel.fromJson(doc.data()),
-      ];
-      postsId = [for (final doc in snapshot.docs) doc.id];
-      likes = [for (final likeSnap in likeSnapshots) likeSnap.docs.length];
-
+      final result = await _postRepository.fetchPosts();
+      posts = [for (final item in result) item.post];
+      postsId = [for (final item in result) item.id];
+      likes = [for (final item in result) item.likeCount];
       emit(GetPostsSuccessState());
     } catch (error) {
       AppLogger.error('getPosts failed', error: error);
@@ -325,20 +286,18 @@ void changeThemeMode(){
   /// Toggles the current user's like on a post and updates the local count
   /// optimistically so the UI reflects the change without a full refetch.
   Future<void> postLike(String postId) async {
-    final likeRef = FirebaseFirestore.instance
-        .collection('posts')
-        .doc(postId)
-        .collection('likes')
-        .doc(userModel?.uId);
     try {
-      final existing = await likeRef.get();
+      final liked = await _postRepository.toggleLike(
+        postId: postId,
+        userId: userModel?.uId ?? '',
+      );
       final index = postsId.indexOf(postId);
-      if (existing.exists) {
-        await likeRef.delete();
-        if (index != -1 && likes[index] > 0) likes[index] -= 1;
-      } else {
-        await likeRef.set({'like': true});
-        if (index != -1) likes[index] += 1;
+      if (index != -1) {
+        if (liked) {
+          likes[index] += 1;
+        } else if (likes[index] > 0) {
+          likes[index] -= 1;
+        }
       }
       emit(PostLikeSuccessState());
     } catch (error) {
@@ -347,92 +306,76 @@ void changeThemeMode(){
     }
   }
 
+  // ---------------------------------------------------------------------------
+  // Comments (still using Firestore directly; extraction pending)
+  // ---------------------------------------------------------------------------
   Future<void> createComment({
     required String comment,
     required String postId,
   }) async {
     emit(CreateCommentLoadingState());
-
     try {
-      // التحقق من وجود userModel
       if (userModel == null) {
         emit(CreateCommentErrorState("User not logged in"));
         return;
       }
-
-      // التحقق من أن comment ليس فارغاً
       if (comment.trim().isEmpty) {
         emit(CreateCommentErrorState("Comment cannot be empty"));
         return;
       }
 
-      // 1. إنشاء Document Reference جديد
-      DocumentReference commentRef = FirebaseFirestore.instance
+      final commentRef = FirebaseFirestore.instance
           .collection('posts')
           .doc(postId)
           .collection('comments')
           .doc();
 
-      // 2. إنشاء نموذج التعليق الكامل
-      CommentModel model = CommentModel(
+      final model = CommentModel(
         commentId: commentRef.id,
         uId: userModel!.uId,
-        name: userModel!.name ?? "مستخدم",
+        name: userModel!.name ?? "User",
         image: userModel!.image ?? "",
         comment: comment.trim(),
-        dateTime: DateTime.now().toIso8601String(), // تنسيق أفضل للتاريخ
+        dateTime: DateTime.now().toIso8601String(),
       );
 
-      // 3. حفظ جميع البيانات
       await commentRef.set(model.toMap());
-
       emit(CreateCommentSuccessState());
-
     } catch (error) {
       AppLogger.error('createComment failed', error: error);
       emit(CreateCommentErrorState(error.toString()));
     }
   }
-  // في cubit/social_cubit.dart - أضف هذه الدوال
 
-// إعجاب بتعليق
   Future<void> likeComment({
     required String postId,
     required String commentId,
   }) async {
     emit(CommentLikeLoadingState());
-
     try {
-      String currentUserId = userModel!.uId!;
-
-      DocumentReference commentRef = FirebaseFirestore.instance
+      final currentUserId = userModel!.uId!;
+      final commentRef = FirebaseFirestore.instance
           .collection('posts')
           .doc(postId)
           .collection('comments')
           .doc(commentId);
 
-      // استخدام Transaction للتأكد من عدم وجود تعارضات
       await FirebaseFirestore.instance.runTransaction((transaction) async {
-        DocumentSnapshot snapshot = await transaction.get(commentRef);
-
+        final snapshot = await transaction.get(commentRef);
         if (!snapshot.exists) {
           throw Exception("Comment not found");
         }
-
-        Map<String, dynamic> data = snapshot.data() as Map<String, dynamic>;
-        List<String> likedBy = List<String>.from(data['likedBy'] ?? []);
-        int currentLikes = data['likes'] ?? 0;
+        final data = snapshot.data() as Map<String, dynamic>;
+        final likedBy = List<String>.from(data['likedBy'] ?? []);
+        var currentLikes = (data['likes'] ?? 0) as int;
 
         if (likedBy.contains(currentUserId)) {
-          // إزالة الإعجاب
           likedBy.remove(currentUserId);
           currentLikes--;
         } else {
-          // إضافة إعجاب
           likedBy.add(currentUserId);
           currentLikes++;
         }
-
         transaction.update(commentRef, {
           'likes': currentLikes,
           'likedBy': likedBy,
@@ -445,15 +388,12 @@ void changeThemeMode(){
     }
   }
 
-// حذف تعليق
   Future<void> deleteComment({
     required String postId,
     required String commentId,
   }) async {
     emit(CommentDeleteLoadingState());
-
     try {
-      // حذف التعليق
       await FirebaseFirestore.instance
           .collection('posts')
           .doc(postId)
@@ -461,15 +401,14 @@ void changeThemeMode(){
           .doc(commentId)
           .delete();
 
-      // حذف جميع الردود على هذا التعليق
-      QuerySnapshot replies = await FirebaseFirestore.instance
+      final replies = await FirebaseFirestore.instance
           .collection('posts')
           .doc(postId)
           .collection('comments')
           .where('parentCommentId', isEqualTo: commentId)
           .get();
 
-      for (var reply in replies.docs) {
+      for (final reply in replies.docs) {
         await reply.reference.delete();
       }
 
@@ -479,28 +418,25 @@ void changeThemeMode(){
     }
   }
 
-// إضافة رد على تعليق
-  // في cubit/social_cubit.dart
   Future<void> addReply({
     required String postId,
     required String comment,
     required String parentCommentId,
   }) async {
     emit(AddReplyLoadingState());
-
     try {
       if (userModel == null) {
         emit(AddReplyErrorState("User not logged in"));
         return;
       }
 
-      DocumentReference replyRef = FirebaseFirestore.instance
+      final replyRef = FirebaseFirestore.instance
           .collection('posts')
           .doc(postId)
           .collection('comments')
           .doc();
 
-      Map<String, dynamic> replyData = {
+      final replyData = {
         'commentId': replyRef.id,
         'uId': userModel!.uId,
         'name': userModel!.name ?? "User",
@@ -514,106 +450,77 @@ void changeThemeMode(){
 
       await replyRef.set(replyData);
       emit(AddReplySuccessState());
-
     } catch (error) {
       AppLogger.error('addReply failed', error: error);
       emit(AddReplyErrorState(error.toString()));
     }
   }
 
-// جلب الردود على تعليق
   Stream<QuerySnapshot> getRepliesStream(String postId, String parentCommentId) {
     return FirebaseFirestore.instance
         .collection('posts')
         .doc(postId)
         .collection('comments')
         .where('parentCommentId', isEqualTo: parentCommentId)
-        .orderBy('dateTime', descending: false) // الأقدم أولاً
+        .orderBy('dateTime', descending: false)
         .snapshots();
   }
-  List<UserModel>users=[];
 
-  /// Loads every user except the current one. Rebuilds [users] from scratch
-  /// so repeated calls never accumulate duplicates.
-  Future<void>getUsers()async{
+  // ---------------------------------------------------------------------------
+  // Users
+  // ---------------------------------------------------------------------------
+  List<UserModel> users = [];
+
+  Future<void> getUsers() async {
     emit(GetAllUsersLoadingState());
-    await FirebaseFirestore.instance
-        .collection('user')
-        .get().then((value){
-          users = [
-            for (final element in value.docs)
-              if (element.data()['uId'] != userModel?.uId)
-                UserModel.fromJson(element.data()),
-          ];
-          emit(GetAllUsersSuccessState());
-    }).catchError((error){
+    try {
+      users = await _userRepository.getUsers(userModel?.uId);
+      emit(GetAllUsersSuccessState());
+    } catch (error) {
       AppLogger.error('getUsers failed', error: error);
       emit(GetAllUsersErrorState(error.toString()));
-    });
+    }
   }
 
-  void sendMessage(
-  {
+  // ---------------------------------------------------------------------------
+  // Chat
+  // ---------------------------------------------------------------------------
+  Future<void> sendMessage({
     required String receiverId,
     required String dateTime,
-    required String text
-} ){
-    MessageModel messageModel =MessageModel(
+    required String text,
+  }) async {
+    final message = MessageModel(
       text: text,
       receiverId: receiverId,
-      senderId: userModel?.uId??"",
-      dateTime: dateTime
+      senderId: userModel?.uId ?? "",
+      dateTime: dateTime,
     );
-    //set my chat
-     FirebaseFirestore.instance
-    .collection('user')
-    .doc(userModel?.uId)
-    .collection('chats')
-    .doc(receiverId)
-    .collection('messages')
-    .add(messageModel.toMap()).then((value){
+    try {
+      await _chatRepository.sendMessage(
+        senderId: userModel?.uId ?? '',
+        receiverId: receiverId,
+        message: message,
+      );
       emit(SendMessageSuccessState());
-    }).catchError((error){
-      AppLogger.error('sendMessage (sender) failed', error: error);
+    } catch (error) {
+      AppLogger.error('sendMessage failed', error: error);
       emit(SendMessageErrorState(error.toString()));
-    });
-    //set receiver chat
-     FirebaseFirestore.instance
-        .collection('user')
-        .doc(receiverId)
-        .collection('chats')
-        .doc(userModel?.uId)
-        .collection('messages')
-        .add(messageModel.toMap()).then((value){
-      emit(SendMessageSuccessState());
-    }).catchError((error){
-      AppLogger.error('sendMessage (receiver) failed', error: error);
-      emit(SendMessageErrorState(error.toString()));
-    });
+    }
   }
 
-  List<MessageModel> messages=[];
-  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _messagesSubscription;
+  List<MessageModel> messages = [];
+  StreamSubscription<List<MessageModel>>? _messagesSubscription;
 
-  /// Streams the conversation with [receiverId]. The list is rebuilt on every
-  /// snapshot (not appended) so messages never duplicate, and any previous
-  /// subscription is cancelled first to avoid leaking listeners.
+  /// Streams the conversation with [receiverId]. Any previous subscription is
+  /// cancelled first to avoid leaking listeners.
   Future<void> getMessages({required String receiverId}) async {
     await _messagesSubscription?.cancel();
     messages = [];
-    _messagesSubscription = FirebaseFirestore.instance
-        .collection('user')
-        .doc(userModel?.uId)
-        .collection('chats')
-        .doc(receiverId)
-        .collection('messages')
-        .orderBy('dateTime')
-        .snapshots()
+    _messagesSubscription = _chatRepository
+        .messages(userId: userModel?.uId ?? '', peerId: receiverId)
         .listen((event) {
-      messages = [
-        for (final element in event.docs)
-          MessageModel.fromJson(element.data()),
-      ];
+      messages = event;
       emit(GetMessageSuccessState());
     }, onError: (Object error) {
       AppLogger.error('getMessages failed', error: error);

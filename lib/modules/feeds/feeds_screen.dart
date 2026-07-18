@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -6,7 +7,6 @@ import 'package:social_app/cubit/states.dart';
 import 'package:social_app/models/post_model.dart';
 import 'package:social_app/modules/feeds/comments_screen.dart';
 import 'package:social_app/shared/components.dart';
-import 'package:social_app/shared/widgets/conditional_builder.dart';
 import 'package:social_app/shared/widgets/expandable_text.dart';
 
 class FeedsScreen extends StatefulWidget {
@@ -21,9 +21,7 @@ class _FeedsScreenState extends State<FeedsScreen> {
   Widget build(BuildContext context) {
     return BlocConsumer<SocialCubit, States>(
       listener: (context, state) {
-        if (state is PostLikeSuccessState) {
-          // يمكن إضافة رسالة نجاح للإعجاب
-        } else if (state is PostLikeErrorState) {
+        if (state is PostLikeErrorState) {
           showSnakBar(
             context: context,
             msg: "Error liking post: ${state.error}",
@@ -32,53 +30,110 @@ class _FeedsScreenState extends State<FeedsScreen> {
         }
       },
       builder: (context, state) {
-        SocialCubit cubit = SocialCubit.get(context);
+        final cubit = SocialCubit.get(context);
 
-        return conditionalBuilder(
-          condition: cubit.posts.isNotEmpty,
-          builder: (context) => SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
-            child: Column(
-              children: [
-                // Header Card
-                SizedBox(
-                  width: double.infinity,
-                  child: Card(
-                    clipBehavior: Clip.antiAliasWithSaveLayer,
-                    margin: const EdgeInsets.all(8),
-                    elevation: 10,
-                    child: Stack(
-                      children: [
-                        Image.network(
-                          "https://i.pinimg.com/1200x/5a/61/8b/5a618b30dff5299509a3b94675ff547e.jpg",
-                          fit: BoxFit.cover,
-                          height: 140,
-                          width: double.infinity,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+        if (state is GetPostsErrorState && cubit.posts.isEmpty) {
+          return _FeedMessage(
+            icon: Icons.error_outline,
+            message: "Couldn't load the feed.\n${state.error}",
+            onRetry: cubit.getPosts,
+          );
+        }
 
-                // Posts List
-                ListView.separated(
-                  reverse: true,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemBuilder: (context, index) =>
-                      buildPostItem(cubit.posts[index], context, index),
-                  itemCount: cubit.posts.length,
-                  separatorBuilder: (BuildContext context, int index) =>
-                  const SizedBox(height: 8),
-                ),
-                const SizedBox(height: 5),
-              ],
+        if (cubit.posts.isEmpty) {
+          if (state is GetPostsLoadingState) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          return _FeedMessage(
+            icon: Icons.feed_outlined,
+            message: "No posts yet.\nBe the first to share something!",
+            onRetry: cubit.getPosts,
+          );
+        }
+
+        // Newest first: posts are stored oldest-first, so walk them in reverse.
+        // index 0 is the header; post at list position `length - index`.
+        return RefreshIndicator(
+          onRefresh: cubit.getPosts,
+          child: ListView.builder(
+            physics: const AlwaysScrollableScrollPhysics(
+              parent: BouncingScrollPhysics(),
             ),
+            itemCount: cubit.posts.length + 1,
+            itemBuilder: (context, index) {
+              if (index == 0) return const _FeedHeader();
+              final postIndex = cubit.posts.length - index;
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: buildPostItem(cubit.posts[postIndex], context, postIndex),
+              );
+            },
           ),
-          fallback: (context) => const Center(child: CircularProgressIndicator()),
-          context: context,
         );
       },
+    );
+  }
+}
+
+/// Decorative banner shown at the top of the feed.
+class _FeedHeader extends StatelessWidget {
+  const _FeedHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      clipBehavior: Clip.antiAliasWithSaveLayer,
+      margin: const EdgeInsets.all(8),
+      elevation: 10,
+      child: CachedNetworkImage(
+        imageUrl:
+            "https://i.pinimg.com/1200x/5a/61/8b/5a618b30dff5299509a3b94675ff547e.jpg",
+        fit: BoxFit.cover,
+        height: 140,
+        width: double.infinity,
+        placeholder: (context, url) => const SizedBox(
+          height: 140,
+          child: Center(child: CircularProgressIndicator()),
+        ),
+        errorWidget: (context, url, error) =>
+            const SizedBox(height: 140, child: Icon(Icons.broken_image)),
+      ),
+    );
+  }
+}
+
+/// Full-screen empty/error placeholder with a retry action.
+class _FeedMessage extends StatelessWidget {
+  const _FeedMessage({
+    required this.icon,
+    required this.message,
+    required this.onRetry,
+  });
+
+  final IconData icon;
+  final String message;
+  final Future<void> Function() onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 56, color: Colors.grey),
+            const SizedBox(height: 12),
+            Text(message, textAlign: TextAlign.center),
+            const SizedBox(height: 12),
+            ElevatedButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh),
+              label: const Text("Retry"),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -102,7 +157,7 @@ Widget buildPostItem(PostModel model, BuildContext context, int index) {
               children: [
                 CircleAvatar(
                   radius: 25,
-                  backgroundImage: NetworkImage(model.image ?? ""),
+                  backgroundImage: CachedNetworkImageProvider(model.image ?? ""),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -201,7 +256,7 @@ Widget buildPostItem(PostModel model, BuildContext context, int index) {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(4),
                     image: DecorationImage(
-                      image: NetworkImage(model.postImage!),
+                      image: CachedNetworkImageProvider(model.postImage!),
                       fit: BoxFit.fill,
                     ),
                   ),
@@ -297,7 +352,7 @@ Widget buildPostItem(PostModel model, BuildContext context, int index) {
                 // User Avatar
                 CircleAvatar(
                   radius: 18,
-                  backgroundImage: NetworkImage(
+                  backgroundImage: CachedNetworkImageProvider(
                     cubit.userModel?.image ?? "",
                   ),
                 ),

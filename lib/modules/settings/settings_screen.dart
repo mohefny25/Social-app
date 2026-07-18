@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:social_app/cubit/cubit.dart';
@@ -38,7 +39,7 @@ class SettingsScreen extends StatelessWidget {
                           topRight: Radius.circular(4)),
                       image: DecorationImage(
       
-                          image: NetworkImage(
+                          image: CachedNetworkImageProvider(
                               userModel?.cover??"https://www.systemcenterdudes.com/wp-content/themes/scd/assets/images/post-default.jpg"),
                           fit:BoxFit.cover,
                       )
@@ -53,7 +54,7 @@ class SettingsScreen extends StatelessWidget {
                       child: CircleAvatar(
       
                         radius: 60,
-                        backgroundImage: NetworkImage(
+                        backgroundImage: CachedNetworkImageProvider(
                             userModel?.image??"https://thumbs.dreamstime.com/b/default-avatar-profile-icon-vector-social-media-user-photo-concept-285140929.jpg"),
                       ),
       

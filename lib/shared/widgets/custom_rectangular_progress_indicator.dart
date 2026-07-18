@@ -19,7 +19,8 @@ class CustomRectangularProgressIndicator extends StatefulWidget {
   });
 
   @override
-  _CustomRectangularProgressIndicatorState createState() => _CustomRectangularProgressIndicatorState();
+  State<CustomRectangularProgressIndicator> createState() =>
+      _CustomRectangularProgressIndicatorState();
 }
 
 class _CustomRectangularProgressIndicatorState extends State<CustomRectangularProgressIndicator>

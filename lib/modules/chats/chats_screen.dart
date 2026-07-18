@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:social_app/chat_details/chat_details_screen.dart';
@@ -9,10 +10,7 @@ import 'package:social_app/shared/widgets/conditional_builder.dart';
 import '../../cubit/cubit.dart';
 
 class ChatsScreen extends StatelessWidget {
-
-  UserModel? model;
-
-  ChatsScreen({super.key});
+  const ChatsScreen({super.key});
 
 
   @override
@@ -53,7 +51,7 @@ class ChatsScreen extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 25,
-                backgroundImage: NetworkImage(model.image ??
+                backgroundImage: CachedNetworkImageProvider(model.image ??
                     "https://static.vecteezy.com/system/resources/thumbnails/035/460/806/small_2x/anime-cartoon-character-design-illustration-manually-created-vector.jpg"),
               ),
               const SizedBox(width: 10),

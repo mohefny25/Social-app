@@ -1,4 +1,2 @@
-import 'package:uuid/uuid.dart';
-
-String? uId='';
-String? commentId=const Uuid().v1();
+/// The signed-in user's id, cached across launches (see CacheHelper).
+String? uId = '';

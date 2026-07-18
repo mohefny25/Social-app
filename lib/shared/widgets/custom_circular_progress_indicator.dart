@@ -10,7 +10,8 @@ class CustomCircleProgressIndicator extends StatefulWidget {
     required this.height});
 
   @override
-  _CustomCircleProgressIndicatorState createState() => _CustomCircleProgressIndicatorState();
+  State<CustomCircleProgressIndicator> createState() =>
+      _CustomCircleProgressIndicatorState();
 }
 
 class _CustomCircleProgressIndicatorState extends State<CustomCircleProgressIndicator>

@@ -74,7 +74,7 @@ class SocialCubit extends Cubit<States> {
   int currentIndex = 0;
   List<Widget> screens = [
     const FeedsScreen(),
-    ChatsScreen(),
+    const ChatsScreen(),
     NewPostScreen(),
     const UsersScreen(),
     const SettingsScreen(),

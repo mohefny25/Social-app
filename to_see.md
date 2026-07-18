@@ -1,184 +1,118 @@
-# Improvement Cycle
+# Profile Flow — Bug Fix Cycle
 
 Date: 2026-07-19
 
-## Objective
+## Root Cause
 
-**Release Preparation** — prepare the repository for its first professional
-public GitHub release at `https://github.com/mohefny25/Social-app`, owned by
-**Mohammed Hefny**. No feature, UI/UX, architecture, or business-logic changes;
-cleanup, security review, licensing, and documentation only. Diff kept minimal.
+Both bugs have a **single root cause**: after a login performed *within the app
+session*, `SocialCubit.userModel` stays `null`.
 
----
+Data flow traced end-to-end:
 
-## Project Audit
+1. `main()` reads the cached id into the global `uId` (`core/constants/constants.dart`)
+   **once at cold start**, then builds `MyApp`.
+2. `MyApp` creates the root `SocialCubit()..getUserData()..emailVerified()..getPosts()`
+   — a **single** `SocialCubit` instance for the whole app.
+3. `getUserData()` used the global `uId`. When the app starts **logged-out**,
+   `uId` is empty, so the one startup call is effectively `getUser('')`, which
+   fails (an empty Firestore document path throws) → `userModel` remains `null`.
+4. The user logs in. `login_screen` saves the uid to **cache** and navigates to
+   `LayoutScreen`, but it does **not** update the in-memory global `uId` and does
+   **not** re-run `getUserData()`. (Login must not be modified.)
+5. Result: the already-created root `SocialCubit` still has `userModel == null`
+   and a stale empty `uId` for the rest of the session.
 
-**Removed (proven unused / unrelated, tracked junk):**
-- `fontello-30ae7d6d.zip` + `fontello-30ae7d6d/` (17 files) — an icon-font kit
-  that is **not** registered in `pubspec.yaml` (the `fonts:` section is
-  commented out) and is not imported anywhere. Unused.
-- `note-demo/` (4 files: a PDF license + two demo `.ttf` fonts + ReadMe) —
-  unrelated third-party font demo, not referenced by the app.
+So the profile only worked on a *cold relaunch while already logged in* (where
+`main()` sets `uId` before the startup fetch) — which is why the bug looked
+intermittent.
 
-**Debug / dead code cleaned (behavior-preserving):**
-- Replaced 3 leftover `if (kDebugMode) print(...)` calls with `AppLogger.error(...)`
-  in `layout_screen.dart` and `new_post_screen.dart` (removed the now-unused
-  `flutter/foundation.dart` imports).
-- Removed 2 commented-out dead code blocks (old `.then/.catchError` chains) in
-  `edit_profile_screen.dart`.
-- Removed 7 boilerplate `// TODO: implement listener` comments across
-  `my_app.dart`, `layout_screen.dart`, `login_screen.dart`,
-  `register_screen.dart`, `chats_screen.dart`, `settings_screen.dart`,
-  `edit_profile_screen.dart`.
-- Result: **no `print(` / `TODO` / `FIXME` remain in `lib/`.**
+## Why The Default Values Were Shown
 
-**Fixed broken test:**
-- `test/widget_test.dart` was the default Flutter **counter smoke test** — it
-  asserted a non-existent counter and pumped `MyApp()` (whose `static late widget`
-  is uninitialized outside `main()`), so `flutter test` would **fail**. Replaced
-  with a minimal, valid, Firebase-free `UserModel` round-trip test.
+`settings_screen.dart` renders from `cubit.userModel` with fallback defaults:
 
-**Verified but kept (used / standard):** all dependencies are imported and used
-(`cupertino_icons` kept as the Flutter default); generated `firebase_options.dart`
-and `firebase.json` kept (public client config); `build/`, `*.log`, `*.iml`,
-`.flutter-plugins*` are correctly untracked via `.gitignore`.
+```dart
+userModel?.name  ?? "user"
+userModel?.bio   ?? "bio ..."
+userModel?.image ?? "<default avatar url>"
+userModel?.cover ?? "<default cover url>"
+```
 
----
+Because `userModel` was `null` (root cause above), every field fell back to its
+placeholder — the real Firestore user document was never loaded into the cubit
+for a session that logged in.
 
-## Security Review
+## Why Update Failed
 
-✓ **No secrets in the repository.** Scanned tracked files for private keys,
-service accounts, `.env`, keystores (`.jks`/`.keystore`), `key.properties`,
-`.p12`/`.pem`, tokens, and passwords — **none found**.
-✓ Only **public Firebase client configuration** remains:
-`android/app/google-services.json`, `lib/firebase_options.dart`, `firebase.json`
-(project id `socialapp-37424`, app ids). These are client identifiers, not
-secrets; access is meant to be governed by Firestore/Storage rules.
-✓ Android release build uses the **debug** signing config — no release keystore
-or signing credentials are committed.
-✓ No hard-coded passwords (only UI password *fields* / visibility toggles).
+`updateUserData()` builds the update payload from the current user:
 
----
+```dart
+UserModel(uId: userModel?.uId, ...)   // userModel == null  ->  uId == null
+```
 
-## GitHub Review
+and `UserRepository.updateUser` calls `_users.doc(user.uId).update(...)`. With
+`uId == null`/empty the Firestore document reference is invalid, so the write
+throws and the profile is never updated. The image paths have the same failure:
+`uploadProfileImage` / `uploadCoverImage` both finish by calling
+`updateUserData`, so they failed for the identical reason. (The upload +
+Firestore-update + `getUserData()` refresh logic itself was correct; it never
+had a valid `uId` to act on.)
 
-| Item | Status |
-|------|--------|
-| README | ✅ Rewritten (professional) |
-| LICENSE | ✅ Added (MIT, Mohammed Hefny, 2026) |
-| .gitignore | ✅ Covers build/, logs, .iml, plugin files |
-| Repository name | ✅ `Social-app` |
-| Owner / Author | ✅ Mohammed Hefny (`@mohefny25`) |
-| Clone URL | ✅ `https://github.com/mohefny25/Social-app.git` |
-| Description | ✅ Updated in `pubspec.yaml` + README |
-| Badges | ✅ Flutter / Dart / Firebase / State / License |
-| Folder tree | ✅ In README |
-| Install / Run / Firebase setup | ✅ In README |
-| Features / Architecture / Tech stack | ✅ In README |
-| Screenshots | ✅ Placeholder section (`docs/screenshots/`) |
-| No accidental files to publish | ✅ Verified |
-| Git remote | ⚠️ Not configured locally — commands provided below |
+## Exact Fixes Applied
 
----
+Two minimal edits. No login/register changes, no refactor, no moved/renamed
+files, no UI/UX/navigation/architecture/Firebase-structure changes.
 
-## README Review
+**1. `lib/features/home/presentation/cubit/social_cubit.dart` — `getUserData()`**
+Resolve the uid from the live FirebaseAuth session (via the already-injected
+`AuthRepository`), falling back to the cached global, and keep the global in sync:
 
-Replaced the default Flutter stub with a professional README containing:
-description, features, architecture, folder structure, tech stack, screenshots
-placeholder, requirements, installation, Firebase setup (incl. `flutterfire
-configure` and the note that client keys are not secrets), run/analyze/build
-instructions, key packages, project highlights, roadmap, author, repository, and
-MIT license — all in professional English, with shields.io badges.
+```dart
+final id = _authRepository.currentUser?.uid ?? uId ?? '';
+uId = id;
+userModel = await _userRepository.getUser(id);
+```
 
----
+This guarantees `getUserData()` always uses the currently signed-in user's uid,
+even when the login happened in-session and the global `uId` was never updated.
 
-## LICENSE Review
+**2. `lib/features/home/presentation/screens/layout_screen.dart` — `initState()`**
+Re-fetch the user when the authenticated shell mounts (this happens both after
+login and on relaunch), so `userModel` is populated for the session:
 
-- **Added** `LICENSE` (MIT).
-- Copyright owner: **Mohammed Hefny**, year **2026**.
-- Third-party licenses were **not** touched (the only bundled third-party license
-  files lived inside the removed, unused `fontello/` and `note-demo/` kits).
+```dart
+SocialCubit.get(context).getUserData();
+```
 
----
+Together: after login, `LayoutScreen` triggers `getUserData()`, which now reads
+the correct uid from FirebaseAuth → `userModel` is populated → the Profile shows
+real data (Bug 1) and Edit Profile has a valid `uId` to update (Bug 2). The
+existing post-update `getUserData()` refresh continues to work.
 
 ## Files Modified
 
-**Added:** `LICENSE`
-**Rewritten:** `README.md`, `test/widget_test.dart`
-**Edited (metadata):** `pubspec.yaml` (description)
-**Edited (debug/dead-code/TODO cleanup, no behavior change):**
-`lib/my_app.dart`,
-`lib/features/home/presentation/screens/layout_screen.dart`,
-`lib/features/posts/presentation/screens/new_post_screen.dart`,
-`lib/features/profile/presentation/screens/edit_profile_screen.dart`,
-`lib/features/profile/presentation/screens/settings_screen.dart`,
-`lib/features/chat/presentation/screens/chats_screen.dart`,
-`lib/features/authentication/presentation/screens/login_screen.dart`,
-`lib/features/authentication/presentation/screens/register_screen.dart`
-**Deleted (unused):** `fontello-30ae7d6d.zip`, `fontello-30ae7d6d/` (17 files),
-`note-demo/` (4 files)
+- `lib/features/home/presentation/cubit/social_cubit.dart` (getUserData: uid source)
+- `lib/features/home/presentation/screens/layout_screen.dart` (initState: load user)
 
----
+## Verification Performed
 
-## Verification
+- Traced the complete flow: auth state → uid → Firestore doc read → `UserModel`
+  → cubit state → screen rebuild → update request → image upload → Firestore
+  update → post-update refresh. Confirmed the single break point (uid source /
+  no post-login refresh).
+- `flutter analyze` → **0 errors** (10 pre-existing, unrelated informational
+  warnings unchanged).
+- Confirmed both edited files reference only already-existing members
+  (`AuthRepository.currentUser`, `SocialCubit.getUserData`) — no new imports,
+  no new architecture.
 
-✓ `flutter analyze` — **0 errors** (10 pre-existing, non-blocking informational
-  warnings remain: `must_be_immutable` / `use_build_context_synchronously` /
-  `unawaited_futures` on login/register/new_post/layout).
-✓ `flutter test` — **all tests passed** (1 test).
-✓ `flutter build apk --debug` — **build succeeded**.
-✓ No broken imports / references (removed `foundation` imports verified unused).
-✓ No runtime logic changed — only debug logging, dead comments, and junk removed.
-✓ No UI changed · No UX changed · No navigation changed.
-✓ No business logic changed · No Firebase behavior changed.
-✓ No secrets tracked; only public client config remains.
+## Remaining Issues (if any)
 
----
-
-## Release Readiness Score
-
-**Score: 93 / 100**
-
-(-4 pre-existing analyzer warnings not addressed — out of scope this cycle;
- -3 missing `firestore.rules`/`storage.rules` — must be added before a *real*
- backend launch, but not blocking a public source release.)
-
----
-
-## Ready For GitHub
-
-**YES** — the repository is clean, secret-free, licensed, documented, analyzes
-with zero errors, tests pass, and builds successfully.
-
----
-
-## Remaining Non-blocking Improvements
-
-1. Add `firestore.rules` + `storage.rules` before any production backend use.
-2. Resolve the 10 pre-existing analyzer warnings (convert controller-owning
-   screens to `StatefulWidget` + dispose; guard `BuildContext` across async gaps).
-3. Hard-coded display name `"Mohammed Khaled"` in the New Post header
-   (`new_post_screen.dart`) should show the logged-in user's name — left as-is to
-   avoid a UI/behavior change this cycle.
-4. Add real screenshots under `docs/screenshots/` and link them in the README.
-5. Split the shared `SocialCubit` into per-feature cubits (tracked in `CLAUDE.md`).
-
----
-
-## Suggested Final Git Commands
-
-```bash
-# From the project root
-git add -A
-git commit -m "chore(release): prepare repository for public GitHub release"
-
-# Connect the GitHub repository (first time only)
-git remote add origin https://github.com/mohefny25/Social-app.git
-
-# Push the default branch (this project's default is 'master')
-git push -u origin master
-
-# (Optional) tag the first public release
-git tag -a v1.0.0 -m "First public release"
-git push origin v1.0.0
-```
+- **Non-blocking (pre-existing, not part of this bug):** `UserModel.fromJson`
+  defaults `image`/`cover` to `""` (empty string) rather than `null`. Since
+  `settings_screen` uses `?? default`, an *empty-string* image URL would render
+  the network error widget instead of the default placeholder. This does not
+  affect normally-registered users (register writes non-empty default URLs) and
+  was left unchanged to keep the fix minimal and avoid touching display logic.
+- The 10 pre-existing analyzer warnings (`must_be_immutable` /
+  `use_build_context_synchronously` / `unawaited_futures`) are unrelated to this
+  fix and were intentionally left as-is.

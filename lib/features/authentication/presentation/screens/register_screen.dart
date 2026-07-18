@@ -5,6 +5,8 @@ import 'package:social_app/features/authentication/presentation/cubit/register_c
 import 'package:social_app/features/authentication/presentation/cubit/register_states.dart';
 import 'package:social_app/core/widgets/components.dart';
 
+import 'login_screen.dart';
+
 class RegisterScreen extends StatelessWidget {
   RegisterScreen({super.key});
 
@@ -87,6 +89,7 @@ class RegisterScreen extends StatelessWidget {
                           } return null;
                         },
                         label: "Password",
+                        isPassword: true,
                         isPasswordHidden: cubit.passwordVisibility,
                         suffix: cubit.suffix,
                         suffixPressed: (){
@@ -115,7 +118,17 @@ class RegisterScreen extends StatelessWidget {
                       }
 
 
-                    }, text: "Register"))
+                    }, text: "Register")),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Text("do you have an account? "),
+                        defaultTextButton(
+                            onPressed: (){
+                              navigateToAndReplace(context, LoginScreen());
+                            }, text: "LOGIN now".toUpperCase())
+                      ],
+                    )
                 
                   ],
                 ),

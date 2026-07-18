@@ -25,6 +25,12 @@ class _LayoutScreenState extends State<LayoutScreen> {
   @override
   void initState() {
     super.initState();
+
+    // Load the signed-in user's profile when the authenticated shell mounts.
+    // This covers logging in within the session (main() only fetches once at
+    // cold start, before the user has signed in).
+    SocialCubit.get(context).getUserData();
+
     _isEmailVerified = FirebaseAuth.instance.currentUser?.emailVerified ?? false;
 
     // Start checking for email verification

@@ -53,7 +53,8 @@ Widget defaultFormField({
   bool isPrefix =false,
   textColor,
   double? textSize,
-  int? maxLines
+  int? maxLines,
+  bool isPassword = false,
 }) => TextFormField(
 
   style: TextStyle(
@@ -61,7 +62,7 @@ Widget defaultFormField({
         fontSize: textSize
   ),
   minLines: 1,
-  maxLines: maxLines??20,
+  maxLines: isPassword?1:maxLines??20,
   controller: controller,
   keyboardType: type,
   onFieldSubmitted: onSubmit,

@@ -73,6 +73,7 @@ TextEditingController emailController= TextEditingController();
                     }return null;
                   },
                   label: "Password",
+                  isPassword: true,
                   prefix: Icons.lock,
                   isPasswordHidden: cubit.passwordVisible,
                   suffix: cubit.suffix,

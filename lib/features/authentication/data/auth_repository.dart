@@ -3,7 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 import 'package:social_app/core/constants/firestore_collections.dart';
 import 'package:social_app/core/errors/failure.dart';
-import 'package:social_app/models/user_model.dart';
+import 'package:social_app/features/users/data/models/user_model.dart';
 
 /// Owns FirebaseAuth + the user-document side effects of authentication.
 class AuthRepository {

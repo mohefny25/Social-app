@@ -5,7 +5,7 @@ import 'package:firebase_storage/firebase_storage.dart';
 
 import 'package:social_app/core/constants/firestore_collections.dart';
 import 'package:social_app/core/errors/failure.dart';
-import 'package:social_app/models/post_model.dart';
+import 'package:social_app/features/posts/data/models/post_model.dart';
 
 /// A post together with its document id and current like count.
 class PostWithMeta {

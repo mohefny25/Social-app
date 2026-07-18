@@ -2,7 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'package:social_app/core/constants/firestore_collections.dart';
 import 'package:social_app/core/errors/failure.dart';
-import 'package:social_app/models/message_model.dart';
+import 'package:social_app/features/chat/data/models/message_model.dart';
 
 /// Owns Firestore access for one-to-one chat messages.
 ///

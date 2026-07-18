@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:social_app/cubit/cubit.dart';
 import 'package:social_app/cubit/states.dart';
-import 'package:social_app/models/post_model.dart';
+import 'package:social_app/features/posts/data/models/post_model.dart';
 import 'package:social_app/modules/feeds/comments_screen.dart';
 import 'package:social_app/core/widgets/components.dart';
 import 'package:social_app/core/widgets/expandable_text.dart';

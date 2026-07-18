@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:social_app/chat_details/chat_details_screen.dart';
 import 'package:social_app/cubit/states.dart';
-import 'package:social_app/models/user_model.dart';
+import 'package:social_app/features/users/data/models/user_model.dart';
 import 'package:social_app/core/widgets/components.dart';
 import 'package:social_app/core/widgets/conditional_builder.dart';
 

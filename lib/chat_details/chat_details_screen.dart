@@ -4,8 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:social_app/features/chat/presentation/chat_cubit.dart';
 import 'package:social_app/features/chat/presentation/chat_states.dart';
-import 'package:social_app/models/message_model.dart';
-import 'package:social_app/models/user_model.dart';
+import 'package:social_app/features/chat/data/models/message_model.dart';
+import 'package:social_app/features/users/data/models/user_model.dart';
 import 'package:social_app/core/constants/constants.dart';
 import 'package:social_app/core/widgets/conditional_builder.dart';
 

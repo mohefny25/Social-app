@@ -1,5 +1,4 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:social_app/cubit/cubit.dart';
@@ -7,10 +6,8 @@ import 'package:social_app/cubit/states.dart';
 import 'package:social_app/models/post_model.dart';
 import 'package:social_app/modules/feeds/comments_screen.dart';
 import 'package:social_app/shared/components.dart';
-import 'package:social_app/shared/style/Custom_icons.dart';
 import 'package:social_app/shared/widgets/conditional_builder.dart';
 import 'package:social_app/shared/widgets/expandable_text.dart';
-import 'package:social_app/shared/utils/language_utils.dart';
 
 class FeedsScreen extends StatefulWidget {
   const FeedsScreen({super.key});
@@ -44,7 +41,7 @@ class _FeedsScreenState extends State<FeedsScreen> {
             child: Column(
               children: [
                 // Header Card
-                Container(
+                SizedBox(
                   width: double.infinity,
                   child: Card(
                     clipBehavior: Clip.antiAliasWithSaveLayer,
@@ -165,7 +162,7 @@ Widget buildPostItem(PostModel model, BuildContext context, int index) {
             const SizedBox(height: 5),
 
             // Hashtags
-            Container(
+            SizedBox(
               width: double.infinity,
               child: Wrap(
                 children: [

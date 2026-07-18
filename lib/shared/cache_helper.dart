@@ -15,7 +15,7 @@ class CacheHelper{
 })async {
 try {
   if(value is bool) {
-    _pref.setBool(key, value);
+    await _pref.setBool(key, value);
   }else if(value is String) {
        await _pref.setString(key, value);
       }else if (value is int) {
@@ -29,10 +29,7 @@ try {
   if (kDebugMode) {
     log(error.toString());
   }
-  
-};
-
-
+    }
   }
   static dynamic getData({
     required String key

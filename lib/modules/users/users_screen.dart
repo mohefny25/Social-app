@@ -5,6 +5,6 @@ class UsersScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text("Users Screen");
+    return const Text("Users Screen");
   }
 }

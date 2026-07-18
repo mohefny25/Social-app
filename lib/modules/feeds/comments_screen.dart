@@ -445,8 +445,8 @@ class CommentsScreen extends StatelessWidget {
 
                 // حالة الخطأ
                 if (snapshot.hasError) {
-                  return Padding(
-                    padding: const EdgeInsets.only(left: 48, top: 8),
+                  return const Padding(
+                    padding: EdgeInsets.only(left: 48, top: 8),
                     child: Text(
                       'Error loading replies',
                       style: TextStyle(
@@ -566,7 +566,7 @@ class CommentsScreen extends StatelessWidget {
                                       decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(12),
                                         color: isLiked
-                                            ? Colors.red.withOpacity(0.1)
+                                            ? Colors.red.withValues(alpha: 0.1)
                                             : Colors.transparent,
                                       ),
                                       child: Row(

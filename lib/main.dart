@@ -1,62 +1,50 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/material.dart';
+import 'package:social_app/core/utils/app_logger.dart';
 import 'package:social_app/layout/layout_screen.dart';
 import 'package:social_app/modules/login/login_screen.dart';
 import 'package:social_app/shared/cache_helper.dart';
-import 'package:social_app/shared/components.dart';
 import 'package:social_app/shared/constants.dart';
+
 import 'firebase_options.dart';
 import 'my_app.dart';
 
-Future<void> firebaseMessagingBackgroundHandler(RemoteMessage msg)async{
-  if (kDebugMode) {
-    print("background message");
-    print(msg.data.toString());
-  }
-  showSnakBar(msg: "background message", color: Colors.yellow);
+/// Handles FCM messages received while the app is terminated/background.
+///
+/// Runs in a separate isolate, so it must not touch the widget tree
+/// (no `BuildContext`, no SnackBars). Logging only.
+@pragma('vm:entry-point')
+Future<void> firebaseMessagingBackgroundHandler(RemoteMessage msg) async {
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  AppLogger.debug('Background message: ${msg.data}');
 }
 
-void main( context)async{
-
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
-  var token = await FirebaseMessaging.instance.getToken();
-  if (kDebugMode) {
-    print("the token is $token");
-  }
-  FirebaseMessaging.onMessage.listen((msg){
-    if (kDebugMode) {
-      print("on message");
-      print(msg.data.toString());
-    }
-    showSnakBar(msg: "on message", color: Colors.green);
-  });
-  FirebaseMessaging.onMessageOpenedApp.listen((msg){
-    if(kDebugMode){
-      print("App opened ${msg.data.toString()}");
-      showSnakBar(msg: "on message opened App", color: Colors.red);
-    }
-  });
+
   FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+  FirebaseMessaging.onMessage.listen((msg) {
+    AppLogger.debug('Foreground message: ${msg.data}');
+  });
+  FirebaseMessaging.onMessageOpenedApp.listen((msg) {
+    AppLogger.debug('App opened from message: ${msg.data}');
+  });
 
+  final token = await FirebaseMessaging.instance.getToken();
+  AppLogger.debug('FCM token: $token');
 
-  await FirebaseAuth.instance.setLanguageCode("en");
+  await FirebaseAuth.instance.setLanguageCode('en');
   await CacheHelper.init();
-  uId = CacheHelper.getData(key: "uId");
-  if(uId != null && uId!.isNotEmpty){
-    MyApp.widget=LayoutScreen();
-  }else{
-    MyApp.widget=LoginScreen();
-  }
+  uId = CacheHelper.getData(key: 'uId');
 
-  runApp(MyApp());
+  MyApp.widget = (uId != null && uId!.isNotEmpty)
+      ? const LayoutScreen()
+      : LoginScreen();
 
+  runApp(const MyApp());
 }
-
-
-

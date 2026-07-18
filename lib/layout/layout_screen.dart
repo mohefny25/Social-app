@@ -1,13 +1,11 @@
 import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:social_app/cubit/cubit.dart';
 import 'package:social_app/cubit/states.dart';
-import 'package:social_app/modules/feeds/feeds_screen.dart';
 import 'package:social_app/modules/login/login_screen.dart';
 import 'package:social_app/modules/new_post/new_post_screen.dart';
 import 'package:social_app/shared/cache_helper.dart';
@@ -36,7 +34,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
   }
 
   void _startVerificationCheck() {
-    _timer = Timer.periodic(Duration(seconds: 3), (timer) async {
+    _timer = Timer.periodic(const Duration(seconds: 3), (timer) async {
       await FirebaseAuth.instance.currentUser?.reload();
       final currentUser = FirebaseAuth.instance.currentUser;
 
@@ -84,25 +82,25 @@ class _LayoutScreenState extends State<LayoutScreen> {
             currentIndex: cubit.currentIndex,
 
               items: [
-                BottomNavigationBarItem(icon: Icon(Icons.home),label: cubit.titles[0]),
-                BottomNavigationBarItem(icon: Icon(Icons.wechat_sharp),label: cubit.titles[1]),
-                BottomNavigationBarItem(icon: Icon(Icons.post_add),label: cubit.titles[2]),
-                BottomNavigationBarItem(icon: Icon(Icons.person),label: cubit.titles[3]),
-                BottomNavigationBarItem(icon: Icon(Icons.settings),label: cubit.titles[4]),
+                BottomNavigationBarItem(icon: const Icon(Icons.home),label: cubit.titles[0]),
+                BottomNavigationBarItem(icon: const Icon(Icons.wechat_sharp),label: cubit.titles[1]),
+                BottomNavigationBarItem(icon: const Icon(Icons.post_add),label: cubit.titles[2]),
+                BottomNavigationBarItem(icon: const Icon(Icons.person),label: cubit.titles[3]),
+                BottomNavigationBarItem(icon: const Icon(Icons.settings),label: cubit.titles[4]),
 
 
           ]),
           appBar: AppBar(
             toolbarHeight: 40,
             actions: [
-              IconButton(onPressed: (){}, icon: Icon(Icons.notifications)),
+              IconButton(onPressed: (){}, icon: const Icon(Icons.notifications)),
 
               IconButton(onPressed: (){
                 cubit.changeThemeMode();
               },
                   icon: cubit.isDarkMode?
-                  Icon(Icons.light_mode_rounded):
-                  Icon(Icons.dark_mode)),
+                  const Icon(Icons.light_mode_rounded):
+                  const Icon(Icons.dark_mode)),
               IconButton(
                 onPressed: () async{
 
@@ -111,7 +109,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
                   });
 
                 },
-                icon: Icon(Icons.logout),
+                icon: const Icon(Icons.logout),
               ),
 
             ],
@@ -119,16 +117,16 @@ class _LayoutScreenState extends State<LayoutScreen> {
           ),
           body: _isEmailVerified?
           cubit.screens[cubit.currentIndex] :Container(
-        color: Colors.amber.withOpacity(0.6),
+        color: Colors.amber.withValues(alpha: 0.6),
         height: 45,
         child: Padding(
         padding: const EdgeInsets.all(5.0),
         child: Row(
         children: [
-        Icon(Icons.warning_amber),
-        SizedBox(width: 15),
-        Text("Please verify your email"),
-        Spacer(),
+        const Icon(Icons.warning_amber),
+        const SizedBox(width: 15),
+        const Text("Please verify your email"),
+        const Spacer(),
         defaultTextButton(
         onPressed: () {
         FirebaseAuth.instance.currentUser
@@ -147,7 +145,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
         },
         text: "SEND",
         ),
-        SizedBox(width: 10),
+        const SizedBox(width: 10),
         IconButton(
         onPressed: () async {
         await FirebaseAuth.instance.currentUser?.reload();
@@ -167,7 +165,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
         }
         }
         },
-        icon: Icon(Icons.refresh),
+        icon: const Icon(Icons.refresh),
         iconSize: 20,
         ),
         ],

@@ -4,11 +4,10 @@ import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:social_app/core/utils/app_logger.dart';
 import 'package:social_app/cubit/states.dart';
 import 'package:social_app/models/comment_model.dart';
 import 'package:social_app/models/message_model.dart';
@@ -33,35 +32,12 @@ class SocialCubit extends Cubit<States>{
     FirebaseFirestore.instance
         .collection("user")
         .doc(uId).get().then((value){
-      if (kDebugMode) {
-        print("=== LATEST USER DATA ===");
-        print("Image: ${value.data()?['image']}");
-        print("Cover: ${value.data()?['cover']}");
-        print("=== END LATEST DATA ===");
-      }
-      if(kDebugMode) {
-        print("=== Firestore Data ===");
-        print("Full data: ${value.data()}");
-        print("Image field: ${value.data()?['image']}");
-        print("Cover field: ${value.data()?['cover']}");
-        print("Image type: ${value.data()?['image']?.runtimeType}");
-        print("Cover type: ${value.data()?['cover']?.runtimeType}");
-        print("Image is empty: ${value.data()?['image']?.isEmpty}");
-        print("=== End Firestore Data ===");
-      }
       if(value.data()!=null) {
         userModel = UserModel.fromJson(value.data()??{"":""});
-        if (kDebugMode) {
-          print("=== After UserModel ===");
-          print("userModel.image: ${userModel?.image}");
-          print("userModel.cover: ${userModel?.cover}");
-        }
       }
       emit(GetUserSuccessState());
     }).catchError((error){
-      if(kDebugMode){
-        print("Error getting user data: ${error.toString()}");
-      }
+      AppLogger.error('getUserData failed', error: error);
       emit(GetUserErrorState(error.toString()));
     });
   }
@@ -87,11 +63,11 @@ void emailVerified(){
 }
 int currentIndex=0;
    List<Widget> screens=[
-     FeedsScreen(),
+     const FeedsScreen(),
      ChatsScreen(),
      NewPostScreen(),
-     UsersScreen(),
-     SettingsScreen()
+     const UsersScreen(),
+     const SettingsScreen()
    ];
    List titles=[
      "News Feed",
@@ -119,24 +95,6 @@ void changeThemeMode(){
   isDarkMode=!isDarkMode;
   emit(ChangeThemeModeState());
 }
-// void updateUserImages({
-//     required String name,
-//   required String bio,
-//   required String phone
-//
-// }){
-//   emit(UpdateUserLoadingState());
-//   if(coverImage !=null){
-//     uploadCoverImage();
-//   } else if(profileImage != null){
-//     uploadProfileImage();
-//   }else if(profileImage != null && coverImage !=null){
-//     uploadProfileImage();
-//     uploadCoverImage();
-//   }else{
-//     updateUserData(name: name, bio: bio, phone: phone);
-//   }
-// }
   File? profileImage;
   ImagePicker  picker =ImagePicker();
 
@@ -147,12 +105,9 @@ void changeThemeMode(){
     try{
     if(pickedFile != null){
       profileImage = File(pickedFile.path);
-      print(pickedFile.path);
       emit(ProfileImagePickedSuccessState());
     }else{
-      if (kDebugMode) {
-        print("No Image Selected");
-      }
+      AppLogger.debug('No profile image selected');
       emit(ProfileImageNotPickedSuccessState());
     }}catch(error){
       emit(ProfileImagePickedErrorState(error.toString()));
@@ -170,10 +125,8 @@ void changeThemeMode(){
         coverImage = File(pickedFile.path);
         emit(CoverImagePickedSuccessState());
       }else{
-        if (kDebugMode) {
-          print("No Image selected");
-          emit(CoverImageNotPickedSuccessState());
-        }
+        AppLogger.debug('No cover image selected');
+        emit(CoverImageNotPickedSuccessState());
       }
     }catch(error){
       emit(CoverImagePickedErrorState(error.toString()));
@@ -192,16 +145,14 @@ void changeThemeMode(){
           .child("user/${Uri.file(profileImage!.path).pathSegments.last}")
           .putFile(profileImage!).then((value){
             value.ref.getDownloadURL().then((value){
-              //emit(ProfileImageUploadedSuccessState());
-              if (kDebugMode) {print(value);}
               updateUserData(name: name, bio: bio, phone: phone,profile: value);
             }).catchError((error){
               emit(ProfileImageUploadedErrorState(error.toString()));
-              if (kDebugMode) {
-                print("error when uploading profile Image: ${error.toString()}");
-              }
+              AppLogger.error('uploadProfileImage: download URL failed', error: error);
             });
        }).catchError((error){
+         emit(ProfileImageUploadedErrorState(error.toString()));
+         AppLogger.error('uploadProfileImage failed', error: error);
        });
   }
   
@@ -217,21 +168,14 @@ void changeThemeMode(){
           .child('user/${Uri.file(coverImage!.path).pathSegments.last}')
           .putFile(coverImage!).then((value){
             value.ref.getDownloadURL().then((value){
-             // emit(CoverImageUploadedSuccessState());
-              if (kDebugMode) {print(value);}
               updateUserData(name: name, bio: bio, phone: phone,cover: value);
-
             }).catchError((error){
               emit(CoverImageUploadedErrorState(error.toString()));
-              if (kDebugMode) {
-                print("error when uploading cover Image: ${error.toString()}");
-              }
+              AppLogger.error('uploadCoverImage: download URL failed', error: error);
             });
       }).catchError((error){
         emit(CoverImageUploadedErrorState(error.toString()));
-        if (kDebugMode) {
-          print("error when uploading cover Image: ${error.toString()}");
-        }
+        AppLogger.error('uploadCoverImage failed', error: error);
       });
   }
   Future<void> updateUserData({
@@ -284,7 +228,7 @@ void changeThemeMode(){
       postImage = File(pickedFile.path);
       emit(PostImagePickedSuccessState());
     }else{
-      if (kDebugMode) {print("No Image selected at the post");}
+      AppLogger.debug('No post image selected');
       emit(PostImagePickedErrorState());
     }
   }
@@ -301,21 +245,13 @@ void changeThemeMode(){
     .putFile(postImage!)
     .then((value){
       value.ref.getDownloadURL().then((value){
-        if (kDebugMode) {
-          print(value);
-          createPost(dateTime: dateTime, text: text,postImage: value);
-
-        }
+        createPost(dateTime: dateTime, text: text,postImage: value);
       }).catchError((error){
-        if (kDebugMode) {
-          print("error when getting Download Url");
-        }
+        AppLogger.error('uploadPostImage: download URL failed', error: error);
         emit(UploadPostImageErrorState(error.toString()));
       });
     }).catchError((error){
-      if (kDebugMode) {
-        print("error when Uploading postImage to FireStorage");
-      }
+      AppLogger.error('uploadPostImage: upload failed', error: error);
       emit(UploadPostImageErrorState(error.toString()));
     });
 
@@ -345,10 +281,9 @@ void changeThemeMode(){
         .collection('posts')
         .add(model.toMap()).then((value){
       emit(CreatePostSuccessState());
-      print("Post Data successfully written to FirebaseFirestore");
     }).catchError((error){
       emit(CreatePostErrorState(error.toString()));
-      if (kDebugMode) {print(error.toString());}
+      AppLogger.error('createPost failed', error: error);
     });
   }
 
@@ -378,7 +313,7 @@ void changeThemeMode(){
         .collection('posts')
         .get()
         .then((value){
-          value.docs.forEach((element) {
+          for (var element in value.docs) {
             element.reference
             .collection('likes')
             .get()
@@ -390,7 +325,7 @@ void changeThemeMode(){
             })
             .catchError((error){});
 
-          });
+          }
 
     })
         .catchError((error){
@@ -450,17 +385,10 @@ void changeThemeMode(){
       // 3. حفظ جميع البيانات
       await commentRef.set(model.toMap());
 
-      // 4. إضافة رسالة نجاح في الـ Debug
-      if (kDebugMode) {
-        print("✅ Comment added successfully with ID: ${commentRef.id}");
-      }
-
       emit(CreateCommentSuccessState());
 
     } catch (error) {
-      if (kDebugMode) {
-        print("❌ Error adding comment: $error");
-      }
+      AppLogger.error('createComment failed', error: error);
       emit(CreateCommentErrorState(error.toString()));
     }
   }
@@ -560,9 +488,6 @@ void changeThemeMode(){
     emit(AddReplyLoadingState());
 
     try {
-      print("📝 Adding reply to comment: $parentCommentId");
-
-      // تأكد من وجود userModel
       if (userModel == null) {
         emit(AddReplyErrorState("User not logged in"));
         return;
@@ -574,7 +499,6 @@ void changeThemeMode(){
           .collection('comments')
           .doc();
 
-      // تأكد من أن all fields موجودة
       Map<String, dynamic> replyData = {
         'commentId': replyRef.id,
         'uId': userModel!.uId,
@@ -584,19 +508,14 @@ void changeThemeMode(){
         'dateTime': DateTime.now().toIso8601String(),
         'likes': 0,
         'likedBy': [],
-        'parentCommentId': parentCommentId, // هذا هو المهم
+        'parentCommentId': parentCommentId,
       };
 
-      print("✅ Saving reply with ID: ${replyRef.id}");
-      print("📦 Reply parentCommentId: $parentCommentId");
-
       await replyRef.set(replyData);
-
-      print("🎉 Reply saved successfully!");
       emit(AddReplySuccessState());
 
     } catch (error) {
-      print("❌ Error adding reply: $error");
+      AppLogger.error('addReply failed', error: error);
       emit(AddReplyErrorState(error.toString()));
     }
   }
@@ -617,11 +536,11 @@ void changeThemeMode(){
     await FirebaseFirestore.instance
         .collection('user')
         .get().then((value){
-          value.docs.forEach((element){
+          for (var element in value.docs) {
             if(element.data()['uId']!=userModel?.uId) {
               users.add(UserModel.fromJson(element.data()));
             }
-          });
+          }
           emit(GetAllUsersSuccessState());
     }).catchError((error){
       emit(GetPostsErrorState(error));
@@ -682,9 +601,9 @@ void changeThemeMode(){
         .orderBy('dateTime')
         .snapshots()
         .listen((event){
-          event.docs.forEach((element){
+          for (var element in event.docs) {
             messages.add(MessageModel.fromJson(element.data()));
-          });
+          }
           emit(GetMessageSuccessState());
 
     });

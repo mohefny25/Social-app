@@ -30,7 +30,7 @@ class _CustomRectangularProgressIndicatorState extends State<CustomRectangularPr
   void initState() {
     super.initState();
     _controller = AnimationController(
-      duration: Duration(seconds: 1),
+      duration: const Duration(seconds: 1),
       vsync: this,
     )..repeat();
   }

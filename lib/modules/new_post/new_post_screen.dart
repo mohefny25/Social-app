@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -7,7 +6,6 @@ import 'package:social_app/modules/feeds/feeds_screen.dart';
 import 'package:social_app/shared/components.dart';
 
 import '../../cubit/states.dart';
-import '../../shared/constants.dart';
 import '../../shared/widgets/custom_rectangular_progress_indicator.dart';
 
 class NewPostScreen extends StatelessWidget {
@@ -37,7 +35,7 @@ class NewPostScreen extends StatelessWidget {
                      text: textController.text).then((value){
                        cubit.getPosts();
                        navigateToAndReplace(context,
-                           FeedsScreen());
+                           const FeedsScreen());
                  }).catchError((error){
                    if (kDebugMode) {
                      print(error.toString());
@@ -49,7 +47,7 @@ class NewPostScreen extends StatelessWidget {
                      text: textController.text).then((value){
                    cubit.getPosts();
                    navigateToAndReplace(context,
-                       FeedsScreen());
+                       const FeedsScreen());
                  }).catchError((error){
                    if (kDebugMode) {
                    print(error.toString());
@@ -65,9 +63,9 @@ class NewPostScreen extends StatelessWidget {
             child: Column(
               children: [
                 if(state is CreatePostLoadingState || state is UploadPostImageLoadingState)
-                LinearProgressIndicator(),
-                SizedBox(height: 5,),
-                Row(
+                const LinearProgressIndicator(),
+                const SizedBox(height: 5,),
+                const Row(
                   children: [
                     CircleAvatar(
                       radius: 25,
@@ -94,7 +92,7 @@ class NewPostScreen extends StatelessWidget {
                 Stack(
                   children: [
                     if(state is PostImagePickedLoadingState)
-                      CustomRectangularProgressIndicator(
+                      const CustomRectangularProgressIndicator(
                         width: double.infinity,
                         height: 144,),
                     Padding(
@@ -102,7 +100,7 @@ class NewPostScreen extends StatelessWidget {
                       child: Column(
 
                         children: [
-                          SizedBox(height: 2,),
+                          const SizedBox(height: 2,),
                           Container(
                             height: 140,
                             width: double.infinity,
@@ -129,7 +127,7 @@ class NewPostScreen extends StatelessWidget {
                           color: Theme.of(context).scaffoldBackgroundColor,)))
                   ],
                 ),
-                SizedBox(height: 20,),
+                const SizedBox(height: 20,),
                 Row(
                   children: [
                     Expanded(
@@ -137,7 +135,7 @@ class NewPostScreen extends StatelessWidget {
                           onPressed: (){
                             cubit.getPostImage();
                           },
-                          child: Row(
+                          child: const Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Icon(Icons.image),
@@ -147,7 +145,7 @@ class NewPostScreen extends StatelessWidget {
                             ],
                           )),
                     ),
-                    Expanded(
+                    const Expanded(
                         child: Center(child: Text("# Tags",style: TextStyle(color: Colors.green),)))
                   ],
                 )

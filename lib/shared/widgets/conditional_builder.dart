@@ -6,5 +6,5 @@ Widget conditionalBuilder({
   required WidgetBuilder builder,
   WidgetBuilder? fallback,
 }) {
-  return condition ? builder(context) : (fallback != null ? fallback(context) : SizedBox.shrink());
+  return condition ? builder(context) : (fallback != null ? fallback(context) : const SizedBox.shrink());
 }

@@ -1,9 +1,7 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:social_app/chat_details/chat_details_screen.dart';
 import 'package:social_app/cubit/states.dart';
-import 'package:social_app/models/post_model.dart';
 import 'package:social_app/models/user_model.dart';
 import 'package:social_app/shared/components.dart';
 import 'package:social_app/shared/widgets/conditional_builder.dart';
@@ -13,6 +11,8 @@ import '../../cubit/cubit.dart';
 class ChatsScreen extends StatelessWidget {
 
   UserModel? model;
+
+  ChatsScreen({super.key});
 
 
   @override
@@ -29,9 +29,9 @@ class ChatsScreen extends StatelessWidget {
             context: context,
             condition: cubit.users.isNotEmpty,
 
-          fallback:(context)=> Center(child: CircularProgressIndicator()),
+          fallback:(context)=> const Center(child: CircularProgressIndicator()),
           builder: (BuildContext context)=>ListView.separated(
-              physics: BouncingScrollPhysics(),
+              physics: const BouncingScrollPhysics(),
               itemBuilder: (context, index) => buildChatItem(cubit.users[index],context),
               separatorBuilder: (context, index) => Container(height: 5,),
               itemCount: SocialCubit.get(context).users.length),

@@ -9,6 +9,7 @@ class CustomCircleProgressIndicator extends StatefulWidget {
      required this.width,
     required this.height});
 
+  @override
   _CustomCircleProgressIndicatorState createState() => _CustomCircleProgressIndicatorState();
 }
 
@@ -20,7 +21,7 @@ class _CustomCircleProgressIndicatorState extends State<CustomCircleProgressIndi
   void initState() {
     super.initState();
     _controller = AnimationController(
-      duration: Duration(seconds: 1), // أسرع (2 ثواني لدورة كاملة)
+      duration: const Duration(seconds: 1), // أسرع (2 ثواني لدورة كاملة)
       vsync: this,
     )..repeat();
   }
@@ -34,7 +35,7 @@ class _CustomCircleProgressIndicatorState extends State<CustomCircleProgressIndi
         height: widget.height,
         decoration: BoxDecoration(
           shape: widget.shape,
-          gradient: SweepGradient(
+          gradient: const SweepGradient(
             colors: [
               Colors.red,
               Colors.orange,

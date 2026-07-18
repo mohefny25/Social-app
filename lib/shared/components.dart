@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 //data saved to use at any time
@@ -34,7 +33,7 @@ Widget defaultTextButton({
 
 })=>TextButton(
 onPressed: onPressed,
-child: Text(text,style: TextStyle(fontSize: 14),));
+child: Text(text,style: const TextStyle(fontSize: 14),));
 
 Widget defaultFormField({
   TextEditingController? controller,
@@ -73,7 +72,7 @@ Widget defaultFormField({
   enabled: isClickable,
   decoration: InputDecoration(
     hintText: hintText,
-    hintStyle: TextStyle(color: Colors.grey),
+    hintStyle: const TextStyle(color: Colors.grey),
     labelText: label,
     prefixIcon: isPrefix?Icon(prefix):null,
     suffixIcon: suffix != null
@@ -96,33 +95,10 @@ void showSnakBar({context,required msg,required color}) => ScaffoldMessenger.of(
   SnackBar(
     content: Center(child: Text(msg)),
     backgroundColor: color,
-    duration: Duration(seconds: 1),
+    duration: const Duration(seconds: 1),
       behavior: SnackBarBehavior.floating
   ),
 );
-Widget SignOut(context,onPressed)=>AlertDialog(
-  title: Text('Logout'),
-  content: Text('Do you want to logout?'),
-  actions: [
-    TextButton(
-      onPressed: () {
-        Navigator.pop(context);
-      },
-
-
-      child: Text('cancel'),
-    ),
-    TextButton(
-      onPressed: onPressed,
-      child: Text('Logout'),
-    ),
-  ],
-);
-void printFullText(String text) {
-  final pattern = RegExp('.{1,800}'); // 800 is the size of each chunk
-  pattern.allMatches(text).map((match)=>print(match.group(0))).toList();
-
-}
  defaultAppBar( {
    context,
   String? tittle,
@@ -136,7 +112,7 @@ void printFullText(String text) {
           onPressed: (){
             Navigator.pop(context);
           },
-          icon: Icon(Icons.arrow_back_ios_new_outlined)),
+          icon: const Icon(Icons.arrow_back_ios_new_outlined)),
       title: Text(tittle??""),
       actions: actions,
 

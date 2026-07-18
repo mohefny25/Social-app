@@ -5,9 +5,9 @@ class ThemeManger{
 
   static ThemeData  lightTheme()=>ThemeData(
     primarySwatch: Colors.green,
-      colorScheme: ColorScheme.light().copyWith(primary: Colors.green),
+      colorScheme: const ColorScheme.light().copyWith(primary: Colors.green),
       scaffoldBackgroundColor: Colors.white,
-      appBarTheme: AppBarTheme(
+      appBarTheme: const AppBarTheme(
 
         titleSpacing: 15,
 
@@ -29,7 +29,7 @@ class ThemeManger{
 
 
       ),
-      iconButtonTheme: IconButtonThemeData(
+      iconButtonTheme: const IconButtonThemeData(
           style: ButtonStyle(
             foregroundColor: WidgetStatePropertyAll(
                 Colors.black
@@ -37,17 +37,17 @@ class ThemeManger{
 
           )
       ),
-      bottomNavigationBarTheme: BottomNavigationBarThemeData(
+      bottomNavigationBarTheme: const BottomNavigationBarThemeData(
           backgroundColor: Colors.white,
           type: BottomNavigationBarType.fixed,
 
           selectedItemColor: Colors.black
       ),
-    floatingActionButtonTheme: FloatingActionButtonThemeData(
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(
 
       backgroundColor: Colors.green
     ),
-      textTheme: TextTheme(
+      textTheme: const TextTheme(
         bodyLarge: TextStyle(
           fontWeight: FontWeight.w400,
           fontSize:20,
@@ -75,7 +75,7 @@ class ThemeManger{
 
 
       ),
-    buttonTheme: ButtonThemeData(
+    buttonTheme: const ButtonThemeData(
     ),
 
 
@@ -85,9 +85,9 @@ class ThemeManger{
   );
   static ThemeData darkTheme()=>ThemeData(
     primaryColor: Colors.red,
-    colorScheme: ColorScheme.dark().copyWith(primary: Colors.red),
+    colorScheme: const ColorScheme.dark().copyWith(primary: Colors.red),
     scaffoldBackgroundColor: Colors.black,
-      appBarTheme: AppBarTheme(
+      appBarTheme: const AppBarTheme(
         titleSpacing: 20,
         titleTextStyle: TextStyle(
             color: Colors.white,
@@ -104,7 +104,7 @@ class ThemeManger{
 
 
       ),
-      iconButtonTheme: IconButtonThemeData(
+      iconButtonTheme: const IconButtonThemeData(
           style: ButtonStyle(
 
             foregroundColor: WidgetStatePropertyAll(
@@ -113,15 +113,15 @@ class ThemeManger{
 
           )
       ),
-      bottomNavigationBarTheme: BottomNavigationBarThemeData(
+      bottomNavigationBarTheme: const BottomNavigationBarThemeData(
           backgroundColor: Colors.black,
           type: BottomNavigationBarType.fixed,
           selectedItemColor: Colors.white
       ),
-    floatingActionButtonTheme: FloatingActionButtonThemeData(
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(
         backgroundColor: Colors.white
     ),
-      textTheme: TextTheme(
+      textTheme: const TextTheme(
         bodyLarge: TextStyle(
           fontWeight: FontWeight.w400,
           fontSize:20,

@@ -1,15 +1,13 @@
-import 'dart:async';
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:social_app/core/utils/app_logger.dart';
 import 'package:social_app/models/user_model.dart';
 import 'package:social_app/modules/register/register_states.dart';
 
 import '../../shared/cache_helper.dart';
-import '../../shared/constants.dart' as Constants;
+import '../../shared/constants.dart' as constants;
 
 class RegisterCubit extends Cubit<RegisterStates>{
   RegisterCubit():super(RegisterInitialState());
@@ -29,9 +27,6 @@ class RegisterCubit extends Cubit<RegisterStates>{
           email: email,
           password: password
       );
-
-      print("Email: ${userCredential.user?.email}");
-      print(userCredential.user?.uid);
 
       await userCreate(
           uId: userCredential.user?.uid ?? '0',
@@ -56,8 +51,6 @@ class RegisterCubit extends Cubit<RegisterStates>{
 
   }) async {
     try {
-      print("Starting userCreate with UID: $uId");
-
       UserModel model = UserModel(
           uId: uId,
           name: name,
@@ -69,37 +62,23 @@ class RegisterCubit extends Cubit<RegisterStates>{
           isEmailVerified: false
       );
 
-      print("Model created: ${model.toMap()}");
-
-      // Test Firestore connection first
       await FirebaseFirestore.instance
           .collection('user')
           .doc(uId)
           .set(model.toMap(),SetOptions(merge: true));
 
-      print("User data successfully written to Firestore");
       await CacheHelper.saveData(
         key: 'uId',
         value: uId,
       );
-      Constants.uId = uId;
-
-      print("uId saved to SharedPreferences: $uId");
+      constants.uId = uId;
 
       if (!isClosed) {
         emit(CreateUserSuccessState());
       }
 
     } catch (error, stackTrace) {
-      print("Error in userCreate: $error");
-      print("Stack trace: $stackTrace");
-
-      // More specific error handling
-      if (error is FirebaseException) {
-        print("Firebase error code: ${error.code}");
-        print("Firebase error message: ${error.message}");
-      }
-
+      AppLogger.error('userCreate failed', error: error, stackTrace: stackTrace);
       if (!isClosed) {
         emit(CreateUserErrorState(error.toString()));
       }
@@ -113,17 +92,5 @@ class RegisterCubit extends Cubit<RegisterStates>{
     passwordVisibility = !passwordVisibility;
     suffix = passwordVisibility ? Icons.visibility : Icons.visibility_off;
     emit(ChangePasswordVisibilityState());
-  }
-  Future<void> testFirestoreConnection() async {
-    try {
-      print("Testing Firestore connection...");
-      await FirebaseFirestore.instance
-          .collection('test')
-          .doc('connection_test')
-          .set({'test': DateTime.now().toString()});
-      print("Firestore connection successful");
-    } catch (error) {
-      print("Firestore connection failed: $error");
-    }
   }
 }

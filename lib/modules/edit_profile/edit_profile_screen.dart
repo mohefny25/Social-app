@@ -75,7 +75,7 @@ class EditProfileScreen extends StatelessWidget {
 
                 text: "Update"
             ),
-            SizedBox(width: 15,)
+            const SizedBox(width: 15,)
           ]
       ),
       body: SingleChildScrollView(
@@ -83,7 +83,7 @@ class EditProfileScreen extends StatelessWidget {
           padding: const EdgeInsets.all(8.0),
           child: Column(
             children: [
-              SizedBox(height: 5,),
+              const SizedBox(height: 5,),
               SizedBox(
                 height: 190,
                 child: Stack(
@@ -91,7 +91,7 @@ class EditProfileScreen extends StatelessWidget {
                     Stack(
                       children: [
                         if(state is CoverImageUploadedLoadingState)
-                        CustomRectangularProgressIndicator(
+                        const CustomRectangularProgressIndicator(
                             width: double.infinity,
                             height: 144,),
                         Padding(
@@ -99,12 +99,12 @@ class EditProfileScreen extends StatelessWidget {
                           child: Column(
 
                             children: [
-                              SizedBox(height: 2,),
+                              const SizedBox(height: 2,),
                               Container(
                                 height: 140,
                                 width: double.infinity,
                                 decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.only(
+                                    borderRadius: const BorderRadius.only(
                                         topLeft: Radius.circular(4),
                                         topRight: Radius.circular(4)),
                                     image: DecorationImage(
@@ -139,7 +139,7 @@ class EditProfileScreen extends StatelessWidget {
                                       // })
                                       ;
                                     },
-                                    icon: Icon(Icons.camera_alt_outlined)),
+                                    icon: const Icon(Icons.camera_alt_outlined)),
                               ),
                             ))
                       ],
@@ -153,7 +153,7 @@ class EditProfileScreen extends StatelessWidget {
                         child: Stack(
                           children: [
                             if(state is ProfileImageUploadedLoadingState)
-                            Center(
+                            const Center(
                               child: CustomCircleProgressIndicator(
                                 shape: BoxShape.circle,
                                 width: 130,
@@ -188,7 +188,7 @@ class EditProfileScreen extends StatelessWidget {
                                           //   }})
                                           ;
                                         },
-                                        icon: Icon(Icons.camera_alt_outlined)),
+                                        icon: const Icon(Icons.camera_alt_outlined)),
                                   ),
                                 ))
                           ],
@@ -199,7 +199,7 @@ class EditProfileScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              SizedBox(height: 5,),
+              const SizedBox(height: 5,),
               //IF want 2 buttons for profile Image and cover image
               if(cubit.profileImage != null || cubit.coverImage!=null)
               Column(
@@ -222,7 +222,7 @@ class EditProfileScreen extends StatelessWidget {
                               text: "Update profile",
                           isBorderRadius: true),
                           if(state is ProfileImageUploadedLoadingState)
-                          LinearProgressIndicator()
+                          const LinearProgressIndicator()
                         ],
                       )),
                       if(cubit.profileImage != null && cubit.coverImage!=null)
@@ -240,7 +240,7 @@ class EditProfileScreen extends StatelessWidget {
                               text: "Update cover",
                               isBorderRadius: true),
                           if(state is CoverImageUploadedLoadingState)
-                          LinearProgressIndicator()
+                          const LinearProgressIndicator()
                         ],
                       )),
                       SizedBox(width: width*0.05,),
@@ -248,7 +248,7 @@ class EditProfileScreen extends StatelessWidget {
                     ],
                   ),
 
-                  SizedBox(height: 10,),
+                  const SizedBox(height: 10,),
                 ],
               ),
               defaultFormField(
@@ -261,7 +261,7 @@ class EditProfileScreen extends StatelessWidget {
                   },
                   label: "Name",
                   prefix: Icons.person),
-              SizedBox(height: 10,),
+              const SizedBox(height: 10,),
               defaultFormField(
                   controller: bioController,
                   type: TextInputType.text,
@@ -270,7 +270,7 @@ class EditProfileScreen extends StatelessWidget {
                   },
                   label: "Bio",
                   prefix: Icons.description),
-              SizedBox(height: 10,),
+              const SizedBox(height: 10,),
               defaultFormField(
                   controller: phoneController,
                   type: TextInputType.text,

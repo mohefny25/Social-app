@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:social_app/cubit/cubit.dart';
@@ -34,7 +33,7 @@ class SettingsScreen extends StatelessWidget {
                     height: 140,
                     width: double.infinity,
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.only(
+                      borderRadius: const BorderRadius.only(
                           topLeft: Radius.circular(4),
                           topRight: Radius.circular(4)),
                       image: DecorationImage(
@@ -63,7 +62,7 @@ class SettingsScreen extends StatelessWidget {
                 ],
               ),
             ),
-            SizedBox(height: 5,),
+            const SizedBox(height: 5,),
             Text(userModel?.name??"user",
               style: Theme.of(context).textTheme.bodyMedium,),
             Text(userModel?.bio??"bio ...",
@@ -74,7 +73,7 @@ class SettingsScreen extends StatelessWidget {
                 children: [
                   Expanded(
                     child: InkWell(
-                      child: Column(
+                      child: const Column(
                         children: [
                           Text("100"),
                           Text("Posts")
@@ -85,7 +84,7 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   Expanded(
                     child: InkWell(
-                      child: Column(
+                      child: const Column(
                         children: [
                           Text("224"),
                           Text("Photos")
@@ -96,7 +95,7 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   Expanded(
                     child: InkWell(
-                      child: Column(
+                      child: const Column(
                         children: [
                           Text("100K"),
                           Text("Followers")
@@ -107,7 +106,7 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   Expanded(
                     child: InkWell(
-                      child: Column(
+                      child: const Column(
                         children: [
                           Text("100"),
                           Text("Following")
@@ -129,9 +128,9 @@ class SettingsScreen extends StatelessWidget {
                       )
                     ),
                       onPressed: (){},
-                      child: Text("Add Photos")),
+                      child: const Text("Add Photos")),
                 ),
-                SizedBox(width: 5,),
+                const SizedBox(width: 5,),
                 OutlinedButton(
                   style: OutlinedButton.styleFrom(
                     shape: RoundedRectangleBorder(
@@ -142,7 +141,7 @@ class SettingsScreen extends StatelessWidget {
                     onPressed: () { 
                     navigateTo(context, EditProfileScreen());
                     },
-                child: Icon(Icons.edit))
+                child: const Icon(Icons.edit))
               ],
             )
           ],

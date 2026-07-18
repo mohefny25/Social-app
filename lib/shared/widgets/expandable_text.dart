@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 class ExpandableText extends StatefulWidget {
@@ -10,7 +9,7 @@ class ExpandableText extends StatefulWidget {
   final CrossAxisAlignment crossAxisAlignment;
 
   const ExpandableText({
-    Key? key,
+    super.key,
     required this.text,
     this.maxLines = 3,
     this.style = const TextStyle(fontSize: 13),
@@ -21,7 +20,7 @@ class ExpandableText extends StatefulWidget {
     ),
     this.textDirection = TextDirection.ltr,
     this.crossAxisAlignment = CrossAxisAlignment.start,
-  }) : super(key: key);
+  });
 
   @override
   State<ExpandableText> createState() => _ExpandableTextState();

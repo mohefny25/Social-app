@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:social_app/cubit/cubit.dart';
@@ -12,7 +11,7 @@ class ChatDetailsScreen extends StatelessWidget {
   var messageController =TextEditingController();
 
 
-  ChatDetailsScreen({
+  ChatDetailsScreen({super.key, 
     this.userModel
   });
 
@@ -36,7 +35,7 @@ class ChatDetailsScreen extends StatelessWidget {
                       radius: 20,
                       backgroundImage: NetworkImage(userModel?.image ?? ""),
                     ),
-                    SizedBox(width: 15,),
+                    const SizedBox(width: 15,),
                     Text(userModel?.name ?? "user")
                   ],
                 ),
@@ -47,7 +46,7 @@ class ChatDetailsScreen extends StatelessWidget {
                   children: [
                     Expanded(
                       child: ListView.separated(
-                        physics: ScrollPhysics(),
+                        physics: const ScrollPhysics(),
                           itemBuilder: (context,index) {
                             var message =cubit.messages[index];
                             if(cubit.userModel?.uId == message.senderId){
@@ -79,7 +78,7 @@ class ChatDetailsScreen extends StatelessWidget {
                                 padding: const EdgeInsets.all(8.0),
                                 child: TextFormField(
                                   controller: messageController,
-                                  decoration: InputDecoration(
+                                  decoration: const InputDecoration(
                                       border: InputBorder.none,
                                       hintText: "write a message ...",
                                       hintStyle: TextStyle(color: Colors.grey)
@@ -89,7 +88,7 @@ class ChatDetailsScreen extends StatelessWidget {
                               ),
                             ),
                             MaterialButton(
-                                child: Icon(Icons.send, size: 40,),
+                                child: const Icon(Icons.send, size: 40,),
                                 onPressed: () {
                                   cubit.sendMessage(
                                       receiverId: userModel?.uId??"",
@@ -103,7 +102,7 @@ class ChatDetailsScreen extends StatelessWidget {
                   ],
                 ),
                 context: context,
-                fallback: (context)=>Center(child: CircularProgressIndicator(),)
+                fallback: (context)=>const Center(child: CircularProgressIndicator(),)
 
               ),
             );
@@ -120,14 +119,14 @@ Widget buildMyMessage(MessageModel messageModel)=>Align(
     child: Container(
         decoration: BoxDecoration(
             color: Colors.grey[300],
-            borderRadius: BorderRadiusDirectional.only(
+            borderRadius: const BorderRadiusDirectional.only(
               bottomEnd: Radius.circular(10),
               topEnd: Radius.circular(10),
               topStart: Radius.circular(10),
             )
 
         ),
-        padding: EdgeInsets.symmetric(
+        padding: const EdgeInsets.symmetric(
             vertical: 5,
             horizontal: 10
         ),
@@ -141,14 +140,14 @@ Widget buildReceiverMessage(MessageModel messageModel)=>Align(
     child: Container(
         decoration: BoxDecoration(
             color: Colors.blueAccent[100],
-            borderRadius: BorderRadiusDirectional.only(
+            borderRadius: const BorderRadiusDirectional.only(
               bottomStart: Radius.circular(10),
               topEnd: Radius.circular(10),
               topStart: Radius.circular(10),
             )
 
         ),
-        padding: EdgeInsets.symmetric(
+        padding: const EdgeInsets.symmetric(
             vertical: 5,
             horizontal: 10
         ),

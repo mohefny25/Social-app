@@ -1,7 +1,4 @@
-import 'dart:math';
 
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:social_app/layout/layout_screen.dart';
@@ -28,7 +25,7 @@ TextEditingController emailController= TextEditingController();
     }
     if(state is LoginSuccessState){
       CacheHelper.saveData(key: "uId", value: state.uId).then((value){
-        navigateToAndReplace(context, LayoutScreen());
+        navigateToAndReplace(context, const LayoutScreen());
 
       });
 
@@ -47,15 +44,15 @@ TextEditingController emailController= TextEditingController();
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
 
-              Text("login".toUpperCase(),style: TextStyle(
+              Text("login".toUpperCase(),style: const TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 30
               ),),
-              SizedBox(height: 5,),
-              Text("Login now to communicate with friend",style: TextStyle(
+              const SizedBox(height: 5,),
+              const Text("Login now to communicate with friend",style: TextStyle(
                 color: Colors.grey
               ),),
-              SizedBox(height: 10,),
+              const SizedBox(height: 10,),
               defaultFormField(
                   controller: emailController,
                   type: TextInputType.emailAddress,
@@ -66,7 +63,7 @@ TextEditingController emailController= TextEditingController();
                   },
                   label: "Email",
                   prefix: Icons.email),
-              SizedBox(height: 10,),
+              const SizedBox(height: 10,),
               defaultFormField(
                 maxLines: 1,
                   controller: passwordController,
@@ -83,7 +80,7 @@ TextEditingController emailController= TextEditingController();
                   suffixPressed: (){
                     cubit.changePasswordVisibility();
                   }),
-              SizedBox(height: 10,),
+              const SizedBox(height: 10,),
               defaultButton(function: (){
                 if(formKey.currentState!.validate()){
                   cubit.loginUser(
@@ -94,7 +91,7 @@ TextEditingController emailController= TextEditingController();
               }, text: "LOGIN"),
               Row(
                 children: [
-                  Text("If you don't have an account "),
+                  const Text("If you don't have an account "),
                   defaultTextButton(
                       onPressed: (){
                     navigateToAndReplace(context, RegisterScreen());

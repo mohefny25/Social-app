@@ -1,15 +1,9 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:social_app/layout/layout_screen.dart';
-import 'package:social_app/modules/login/login_screen.dart';
 import 'package:social_app/modules/register/register_cubit.dart';
 import 'package:social_app/modules/register/register_states.dart';
-import 'package:social_app/shared/cache_helper.dart';
 import 'package:social_app/shared/components.dart';
-
-import '../../shared/constants.dart';
-import '../../shared/constants.dart' as Constants;
 
 class RegisterScreen extends StatelessWidget {
   RegisterScreen({super.key});
@@ -27,7 +21,7 @@ class RegisterScreen extends StatelessWidget {
       child: BlocConsumer<RegisterCubit, RegisterStates>(
         listener: (context, state) {
           if(state is CreateUserSuccessState){
-            navigateToAndReplace(context, LayoutScreen());
+            navigateToAndReplace(context, const LayoutScreen());
           }
             if(state is RegisterErrorState){
               showSnakBar(context: context,
@@ -54,15 +48,15 @@ class RegisterScreen extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text("REGISTER", style: TextStyle(
+                    const Text("REGISTER", style: TextStyle(
                         fontSize: 30,
                         fontWeight: FontWeight.bold
                     ),),
-                    SizedBox(height: 5,),
-                    Text("Register now", style: TextStyle(
+                    const SizedBox(height: 5,),
+                    const Text("Register now", style: TextStyle(
                         color: Colors.grey
                     ),),
-                    SizedBox(height: 20,),
+                    const SizedBox(height: 20,),
                     defaultFormField(
                         controller: nameController,
                         type: TextInputType.text,
@@ -73,7 +67,7 @@ class RegisterScreen extends StatelessWidget {
                         },
                         label: "Name",
                         prefix: Icons.perm_identity),
-                    SizedBox(height: 10,),
+                    const SizedBox(height: 10,),
                     defaultFormField(
                         controller: emailController,
                         type: TextInputType.emailAddress,
@@ -84,7 +78,7 @@ class RegisterScreen extends StatelessWidget {
                         },
                         label: "Email",
                         prefix: Icons.email),
-                    SizedBox(height: 10,),
+                    const SizedBox(height: 10,),
                     defaultFormField(
                         controller: passwordController,
                         type: TextInputType.text,
@@ -100,7 +94,7 @@ class RegisterScreen extends StatelessWidget {
                           cubit.changePasswordVisibility();
                         },
                         prefix: Icons.lock),
-                    SizedBox(height: 10,),
+                    const SizedBox(height: 10,),
                     defaultFormField(
                         controller: phoneController,
                         type: TextInputType.text,
@@ -111,7 +105,7 @@ class RegisterScreen extends StatelessWidget {
                         },
                         label: "Phone",
                         prefix: Icons.phone),
-                    SizedBox(height: 15,),
+                    const SizedBox(height: 15,),
                     Center(child: defaultButton(function: (){
                       if(formKey.currentState!.validate()){
                         cubit.userRegister(
@@ -119,9 +113,6 @@ class RegisterScreen extends StatelessWidget {
                             email: emailController.text,
                             password: passwordController.text,
                             phone: phoneController.text);
-                        cubit.testFirestoreConnection();
-
-
                       }
 
 

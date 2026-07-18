@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-class ThemeManger{
+class AppTheme{
+  const AppTheme._();
 
   static ThemeData  lightTheme()=>ThemeData(
     primarySwatch: Colors.green,

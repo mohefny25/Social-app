@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:social_app/core/theme/app_theme.dart';
 import 'package:social_app/cubit/cubit.dart';
-import 'package:social_app/shared/style/theme_manger.dart';
 
 import 'cubit/states.dart';
 class MyApp extends StatelessWidget {
@@ -21,8 +21,8 @@ class MyApp extends StatelessWidget {
   },
   builder: (context, state) {
     return MaterialApp(
-        theme: ThemeManger.lightTheme(),
-        darkTheme: ThemeManger.darkTheme(),
+        theme: AppTheme.lightTheme(),
+        darkTheme: AppTheme.darkTheme(),
         themeMode: SocialCubit.get(context).isDarkMode?
         ThemeMode.dark:
         ThemeMode.light,

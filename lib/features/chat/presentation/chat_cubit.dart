@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:social_app/core/utils/app_logger.dart';
-import 'package:social_app/features/chat/data/chat_repository.dart';
+import 'package:social_app/features/chat/data/repo/chat_repository.dart';
 import 'package:social_app/features/chat/presentation/chat_states.dart';
 import 'package:social_app/features/chat/data/models/message_model.dart';
 

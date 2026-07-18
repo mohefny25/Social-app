@@ -7,9 +7,9 @@ import 'package:image_picker/image_picker.dart';
 
 import 'package:social_app/core/utils/app_logger.dart';
 import 'package:social_app/cubit/states.dart';
-import 'package:social_app/features/authentication/data/auth_repository.dart';
-import 'package:social_app/features/posts/data/post_repository.dart';
-import 'package:social_app/features/users/data/user_repository.dart';
+import 'package:social_app/features/authentication/data/repo/auth_repository.dart';
+import 'package:social_app/features/posts/data/repo/post_repository.dart';
+import 'package:social_app/features/users/data/repo/user_repository.dart';
 import 'package:social_app/features/posts/data/models/comment_model.dart';
 import 'package:social_app/features/posts/data/models/post_model.dart';
 import 'package:social_app/features/users/data/models/user_model.dart';

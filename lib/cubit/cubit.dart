@@ -1,9 +1,9 @@
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
@@ -287,63 +287,64 @@ void changeThemeMode(){
     });
   }
 
-  Future<void> updatePostData({
-    required String dateTime,
-    required String text,
-    String? postImage
-  })async{
-    emit(UpdatePostDataLoadingState());
-    PostModel model =PostModel();
-    await FirebaseFirestore.instance
-    .collection('posts')
-    .doc(uId)
-    .update(model.toMap());
-
-
-
-  }
   List<PostModel> posts = [];
-
   List<String> postsId = [];
   List<int> likes = [];
-  void getPosts(){
+
+  /// Loads all posts (oldest first) together with each post's like count.
+  ///
+  /// The three parallel lists ([posts], [postsId], [likes]) are rebuilt from
+  /// scratch and stay index-aligned: `posts[i]` corresponds to `postsId[i]`
+  /// and `likes[i]`. Like counts are fetched with [Future.wait], which
+  /// preserves order, so there is no index race.
+  Future<void> getPosts() async {
     emit(GetPostsLoadingState());
-    List<PostModel> reversePosts = posts.reversed.toList();
-    FirebaseFirestore.instance
-        .collection('posts')
-        .get()
-        .then((value){
-          for (var element in value.docs) {
-            element.reference
-            .collection('likes')
-            .get()
-            .then((value){
-              likes.add(value.docs.length);
-              postsId.add(element.id);
-              posts.add(PostModel.fromJson(element.data()));
-              emit(GetPostsSuccessState());
-            })
-            .catchError((error){});
+    try {
+      final snapshot = await FirebaseFirestore.instance
+          .collection('posts')
+          .orderBy('dateTime')
+          .get();
 
-          }
+      final likeSnapshots = await Future.wait(
+        snapshot.docs.map((doc) => doc.reference.collection('likes').get()),
+      );
 
-    })
-        .catchError((error){
-          emit(GetPostsErrorState(error.toString()));
-    });
+      posts = [
+        for (final doc in snapshot.docs) PostModel.fromJson(doc.data()),
+      ];
+      postsId = [for (final doc in snapshot.docs) doc.id];
+      likes = [for (final likeSnap in likeSnapshots) likeSnap.docs.length];
 
+      emit(GetPostsSuccessState());
+    } catch (error) {
+      AppLogger.error('getPosts failed', error: error);
+      emit(GetPostsErrorState(error.toString()));
+    }
   }
-  void postLike(String postID){
-    FirebaseFirestore.instance
-        .collection('posts')
-        .doc(postID)
-        .collection('likes').doc(userModel?.uId)
-        .set({'like': true}).then((value){
-          emit(PostLikeSuccessState());
-    }).catchError((error){
-      emit(PostLikeErrorState(error.toString()));
-    });
 
+  /// Toggles the current user's like on a post and updates the local count
+  /// optimistically so the UI reflects the change without a full refetch.
+  Future<void> postLike(String postId) async {
+    final likeRef = FirebaseFirestore.instance
+        .collection('posts')
+        .doc(postId)
+        .collection('likes')
+        .doc(userModel?.uId);
+    try {
+      final existing = await likeRef.get();
+      final index = postsId.indexOf(postId);
+      if (existing.exists) {
+        await likeRef.delete();
+        if (index != -1 && likes[index] > 0) likes[index] -= 1;
+      } else {
+        await likeRef.set({'like': true});
+        if (index != -1) likes[index] += 1;
+      }
+      emit(PostLikeSuccessState());
+    } catch (error) {
+      AppLogger.error('postLike failed', error: error);
+      emit(PostLikeErrorState(error.toString()));
+    }
   }
 
   Future<void> createComment({
@@ -531,19 +532,23 @@ void changeThemeMode(){
         .snapshots();
   }
   List<UserModel>users=[];
+
+  /// Loads every user except the current one. Rebuilds [users] from scratch
+  /// so repeated calls never accumulate duplicates.
   Future<void>getUsers()async{
     emit(GetAllUsersLoadingState());
     await FirebaseFirestore.instance
         .collection('user')
         .get().then((value){
-          for (var element in value.docs) {
-            if(element.data()['uId']!=userModel?.uId) {
-              users.add(UserModel.fromJson(element.data()));
-            }
-          }
+          users = [
+            for (final element in value.docs)
+              if (element.data()['uId'] != userModel?.uId)
+                UserModel.fromJson(element.data()),
+          ];
           emit(GetAllUsersSuccessState());
     }).catchError((error){
-      emit(GetPostsErrorState(error));
+      AppLogger.error('getUsers failed', error: error);
+      emit(GetAllUsersErrorState(error.toString()));
     });
   }
 
@@ -553,7 +558,6 @@ void changeThemeMode(){
     required String dateTime,
     required String text
 } ){
-    messages.clear();
     MessageModel messageModel =MessageModel(
       text: text,
       receiverId: receiverId,
@@ -570,7 +574,8 @@ void changeThemeMode(){
     .add(messageModel.toMap()).then((value){
       emit(SendMessageSuccessState());
     }).catchError((error){
-      emit(SendMessageErrorState(error));
+      AppLogger.error('sendMessage (sender) failed', error: error);
+      emit(SendMessageErrorState(error.toString()));
     });
     //set receiver chat
      FirebaseFirestore.instance
@@ -582,17 +587,21 @@ void changeThemeMode(){
         .add(messageModel.toMap()).then((value){
       emit(SendMessageSuccessState());
     }).catchError((error){
-      emit(SendMessageErrorState(error));
+      AppLogger.error('sendMessage (receiver) failed', error: error);
+      emit(SendMessageErrorState(error.toString()));
     });
-
-
-
   }
+
   List<MessageModel> messages=[];
-  Future<void>getMessages({
-    required String receiverId
-})async{
-    FirebaseFirestore.instance
+  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _messagesSubscription;
+
+  /// Streams the conversation with [receiverId]. The list is rebuilt on every
+  /// snapshot (not appended) so messages never duplicate, and any previous
+  /// subscription is cancelled first to avoid leaking listeners.
+  Future<void> getMessages({required String receiverId}) async {
+    await _messagesSubscription?.cancel();
+    messages = [];
+    _messagesSubscription = FirebaseFirestore.instance
         .collection('user')
         .doc(userModel?.uId)
         .collection('chats')
@@ -600,26 +609,21 @@ void changeThemeMode(){
         .collection('messages')
         .orderBy('dateTime')
         .snapshots()
-        .listen((event){
-          for (var element in event.docs) {
-            messages.add(MessageModel.fromJson(element.data()));
-          }
-          emit(GetMessageSuccessState());
-
-    });
-
-  }
-  void firebaseMessaging(BuildContext context){
-
-    FirebaseMessaging.onMessage.listen((RemoteMessage msg){
-      showDialog(context: context, builder: (context)=>AlertDialog(
-        title: Text(msg.notification?.title ??"N/A"),
-        content: Text(msg.notification?.title ?? "N?A"),
-
-      ));
+        .listen((event) {
+      messages = [
+        for (final element in event.docs)
+          MessageModel.fromJson(element.data()),
+      ];
+      emit(GetMessageSuccessState());
+    }, onError: (Object error) {
+      AppLogger.error('getMessages failed', error: error);
+      emit(SendMessageErrorState(error.toString()));
     });
   }
 
-  
-
+  @override
+  Future<void> close() {
+    _messagesSubscription?.cancel();
+    return super.close();
+  }
 }

@@ -77,10 +77,6 @@ class UploadPostImageErrorState extends States{
   final String error;
   UploadPostImageErrorState(this.error);
 }
-class UpdatePostDataLoadingState extends States{}
-class UpdatePostDataSuccessState extends States{}
-class UpdatePostDataErrorState extends States{
-}
 class ClearPostImageState extends States{}
 class GetPostsLoadingState extends States{}
 class GetPostsSuccessState extends States{}

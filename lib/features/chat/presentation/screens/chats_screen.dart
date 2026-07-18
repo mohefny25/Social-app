@@ -20,7 +20,6 @@ class ChatsScreen extends StatelessWidget {
     return BlocConsumer<SocialCubit, States>(
       listener: (context, state) {
 
-        // TODO: implement listener
       },
       builder: (context, state) {
         return conditionalBuilder(

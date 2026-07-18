@@ -17,7 +17,6 @@ class MyApp extends StatelessWidget {
       ],
       child: BlocConsumer<SocialCubit, States>(
   listener: (context, state) {
-    // TODO: implement listener
   },
   builder: (context, state) {
     return MaterialApp(

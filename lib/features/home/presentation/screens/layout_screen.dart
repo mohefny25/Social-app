@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:social_app/core/utils/app_logger.dart';
 import 'package:social_app/features/home/presentation/cubit/social_cubit.dart';
 import 'package:social_app/features/home/presentation/cubit/social_states.dart';
 import 'package:social_app/features/authentication/presentation/screens/login_screen.dart';
@@ -70,7 +70,6 @@ class _LayoutScreenState extends State<LayoutScreen> {
           navigateTo(context, NewPostScreen());
         }
 
-        // TODO: implement listener
       },
       builder: (context, state) {
         SocialCubit cubit = SocialCubit.get(context);
@@ -138,9 +137,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
         color: Colors.amber,
         );
         }).catchError((error) {
-        if (kDebugMode) {
-        print(error.toString());
-        }
+        AppLogger.error('sendEmailVerification failed', error: error);
         });
         },
         text: "SEND",

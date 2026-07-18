@@ -35,7 +35,6 @@ class RegisterScreen extends StatelessWidget {
           }
 
 
-          // TODO: implement listener
         },
         builder: (context, state) {
           RegisterCubit cubit =RegisterCubit.get(context);

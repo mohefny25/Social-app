@@ -27,7 +27,6 @@ class EditProfileScreen extends StatelessWidget {
     }
 
 
-    // TODO: implement listener
   },
   builder: (context, state) {
     SocialCubit cubit=SocialCubit.get(context);
@@ -130,15 +129,7 @@ class EditProfileScreen extends StatelessWidget {
         
                                 child: IconButton(
                                     onPressed: (){
-                                      cubit.getCoverImage()
-                                      //     .then((value){
-                                      //   cubit.uploadCoverImage();
-                                      // }).catchError((error){
-                                      //   if (kDebugMode) {
-                                      //     print(error.toString());
-                                      //   }
-                                      // })
-                                      ;
+                                      cubit.getCoverImage();
                                     },
                                     icon: const Icon(Icons.camera_alt_outlined)),
                               ),
@@ -179,15 +170,7 @@ class EditProfileScreen extends StatelessWidget {
         
                                     child: IconButton(
                                         onPressed: (){
-                                          cubit.getProfileImage()
-                                          //     .then((value){
-                                          //   cubit.uploadProfileImage();
-                                          // }).catchError((error){
-                                          //   if (kDebugMode) {
-                                          //     print(error.toString());
-                                          //
-                                          //   }})
-                                          ;
+                                          cubit.getProfileImage();
                                         },
                                         icon: const Icon(Icons.camera_alt_outlined)),
                                   ),

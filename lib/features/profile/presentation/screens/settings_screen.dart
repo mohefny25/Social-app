@@ -14,7 +14,6 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return  BlocConsumer<SocialCubit, States>(
   listener: (context, state) {
-    // TODO: implement listener
   },
   builder: (context, state) {
     SocialCubit cubit =SocialCubit.get(context);

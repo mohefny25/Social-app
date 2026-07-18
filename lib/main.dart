@@ -3,8 +3,8 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:social_app/core/utils/app_logger.dart';
-import 'package:social_app/layout/layout_screen.dart';
-import 'package:social_app/features/authentication/presentation/login_screen.dart';
+import 'package:social_app/features/home/presentation/screens/layout_screen.dart';
+import 'package:social_app/features/authentication/presentation/screens/login_screen.dart';
 import 'package:social_app/core/cache/cache_helper.dart';
 import 'package:social_app/core/constants/constants.dart';
 

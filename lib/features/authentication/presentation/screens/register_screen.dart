@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:social_app/layout/layout_screen.dart';
+import 'package:social_app/features/home/presentation/screens/layout_screen.dart';
 import 'package:social_app/features/authentication/presentation/cubit/register_cubit.dart';
 import 'package:social_app/features/authentication/presentation/cubit/register_states.dart';
 import 'package:social_app/core/widgets/components.dart';

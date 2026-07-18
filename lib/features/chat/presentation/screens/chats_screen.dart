@@ -1,7 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:social_app/chat_details/chat_details_screen.dart';
+import 'package:social_app/features/chat/presentation/screens/chat_details_screen.dart';
 import 'package:social_app/features/home/presentation/cubit/social_states.dart';
 import 'package:social_app/features/users/data/models/user_model.dart';
 import 'package:social_app/core/widgets/components.dart';

@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:social_app/features/home/presentation/cubit/social_cubit.dart';
 import 'package:social_app/features/home/presentation/cubit/social_states.dart';
 import 'package:social_app/features/posts/data/models/post_model.dart';
-import 'package:social_app/modules/feeds/comments_screen.dart';
+import 'package:social_app/features/posts/presentation/screens/comments_screen.dart';
 import 'package:social_app/core/widgets/components.dart';
 import 'package:social_app/core/widgets/expandable_text.dart';
 

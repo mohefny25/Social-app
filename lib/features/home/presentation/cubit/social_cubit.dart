@@ -13,11 +13,11 @@ import 'package:social_app/features/users/data/repo/user_repository.dart';
 import 'package:social_app/features/posts/data/models/comment_model.dart';
 import 'package:social_app/features/posts/data/models/post_model.dart';
 import 'package:social_app/features/users/data/models/user_model.dart';
-import 'package:social_app/modules/chats/chats_screen.dart';
-import 'package:social_app/modules/feeds/feeds_screen.dart';
-import 'package:social_app/modules/new_post/new_post_screen.dart';
-import 'package:social_app/modules/settings/settings_screen.dart';
-import 'package:social_app/modules/users/users_screen.dart';
+import 'package:social_app/features/chat/presentation/screens/chats_screen.dart';
+import 'package:social_app/features/posts/presentation/screens/feeds_screen.dart';
+import 'package:social_app/features/posts/presentation/screens/new_post_screen.dart';
+import 'package:social_app/features/profile/presentation/screens/settings_screen.dart';
+import 'package:social_app/features/users/presentation/screens/users_screen.dart';
 import 'package:social_app/core/constants/constants.dart';
 
 /// App-level cubit for the authenticated shell (feed, users, chat, profile,

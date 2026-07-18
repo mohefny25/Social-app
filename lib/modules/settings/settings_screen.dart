@@ -1,11 +1,11 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:social_app/cubit/cubit.dart';
+import 'package:social_app/features/home/presentation/cubit/social_cubit.dart';
 import 'package:social_app/modules/edit_profile/edit_profile_screen.dart';
 import 'package:social_app/core/widgets/components.dart';
 
-import 'package:social_app/cubit/states.dart';
+import 'package:social_app/features/home/presentation/cubit/social_states.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});

@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:social_app/core/utils/app_logger.dart';
 import 'package:social_app/features/authentication/data/repo/auth_repository.dart';
-import 'package:social_app/features/authentication/presentation/login_states.dart';
+import 'package:social_app/features/authentication/presentation/cubit/login_states.dart';
 
 class LoginCubit extends Cubit<LoginStates> {
   LoginCubit({AuthRepository? authRepository})

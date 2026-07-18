@@ -2,8 +2,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:social_app/cubit/cubit.dart';
-import 'package:social_app/cubit/states.dart';
+import 'package:social_app/features/home/presentation/cubit/social_cubit.dart';
+import 'package:social_app/features/home/presentation/cubit/social_states.dart';
 import 'package:social_app/features/posts/data/models/comment_model.dart';
 import 'package:social_app/core/widgets/components.dart';
 

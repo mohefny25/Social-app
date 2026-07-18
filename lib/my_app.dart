@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:social_app/core/theme/app_theme.dart';
-import 'package:social_app/cubit/cubit.dart';
+import 'package:social_app/features/home/presentation/cubit/social_cubit.dart';
+import 'package:social_app/features/home/presentation/cubit/social_states.dart';
 
-import 'cubit/states.dart';
 class MyApp extends StatelessWidget {
    const MyApp({super.key});
   static late final Widget widget;

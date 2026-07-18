@@ -2,8 +2,8 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:social_app/features/chat/presentation/chat_cubit.dart';
-import 'package:social_app/features/chat/presentation/chat_states.dart';
+import 'package:social_app/features/chat/presentation/cubit/chat_cubit.dart';
+import 'package:social_app/features/chat/presentation/cubit/chat_states.dart';
 import 'package:social_app/features/chat/data/models/message_model.dart';
 import 'package:social_app/features/users/data/models/user_model.dart';
 import 'package:social_app/core/constants/constants.dart';

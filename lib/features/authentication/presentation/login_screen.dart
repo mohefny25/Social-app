@@ -2,9 +2,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:social_app/layout/layout_screen.dart';
-import 'package:social_app/modules/login/login_cubit.dart';
-import 'package:social_app/modules/login/login_states.dart';
-import 'package:social_app/modules/register/register_screen.dart';
+import 'package:social_app/features/authentication/presentation/login_cubit.dart';
+import 'package:social_app/features/authentication/presentation/login_states.dart';
+import 'package:social_app/features/authentication/presentation/register_screen.dart';
 import 'package:social_app/shared/cache_helper.dart';
 import 'package:social_app/shared/components.dart';
 

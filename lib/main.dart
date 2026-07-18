@@ -4,7 +4,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:social_app/core/utils/app_logger.dart';
 import 'package:social_app/layout/layout_screen.dart';
-import 'package:social_app/modules/login/login_screen.dart';
+import 'package:social_app/features/authentication/presentation/login_screen.dart';
 import 'package:social_app/shared/cache_helper.dart';
 import 'package:social_app/shared/constants.dart';
 

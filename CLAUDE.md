@@ -32,35 +32,50 @@ presentation (screens, widgets, cubits)  ->  data (repositories)  ->  Firebase
 
 ## 3. Folder Structure
 
+Fully **feature-first**. Every feature is `features/<name>/{data,presentation}`;
+everything reusable is under `core/`.
+
 ```
 lib/
   core/
-    constants/    firestore_collections.dart   (collection/field names)
+    cache/        cache_helper.dart            (SharedPreferences wrapper)
+    constants/    constants.dart (global uId), custom_icons.dart,
+                  firestore_collections.dart   (collection/field names)
     errors/       failure.dart                 (domain error + fromException)
     theme/        app_theme.dart               (AppTheme.lightTheme/darkTheme)
-    utils/        app_logger.dart              (AppLogger.debug/error)
+    utils/        app_logger.dart, language_utils.dart, custom_math.dart
+    widgets/      components.dart, expandable_text.dart, conditional_builder.dart,
+                  custom_*_progress_indicator.dart
   features/
     authentication/
-      data/         auth_repository.dart
-      presentation/ login_/register_ screen+cubit+states
-    posts/data/     post_repository.dart
-    users/data/     user_repository.dart
+      data/repo/           auth_repository.dart
+      presentation/cubit/  login_/register_ cubit+states
+      presentation/screens/login_screen.dart, register_screen.dart
+    posts/
+      data/models/         post_model.dart, comment_model.dart
+      data/repo/           post_repository.dart
+      presentation/screens/feeds_/comments_/new_post_screen.dart
     chat/
-      data/         chat_repository.dart
-      presentation/ chat_cubit.dart, chat_states.dart
-  models/         user/post/comment/message models (hand-written fromJson/toMap)
-  cubit/          cubit.dart (SocialCubit — app shell), states.dart
-  layout/         layout_screen.dart (bottom-nav shell + email-verify banner)
-  modules/        feeds, chats, users, settings, new_post, edit_profile, comments
-  chat_details/   chat_details_screen.dart
-  shared/         components.dart, cache_helper.dart, constants.dart,
-                  widgets/, utils/, style/custom_icons.dart
-  main.dart, my_app.dart, firebase_options.dart
+      data/models/         message_model.dart
+      data/repo/           chat_repository.dart
+      presentation/cubit/  chat_cubit.dart, chat_states.dart
+      presentation/screens/chats_/chat_details_screen.dart
+    users/
+      data/models/         user_model.dart
+      data/repo/           user_repository.dart
+      presentation/screens/users_screen.dart
+    profile/
+      presentation/screens/settings_/edit_profile_screen.dart
+    home/                  (app shell)
+      presentation/cubit/  social_cubit.dart (SocialCubit), social_states.dart
+      presentation/screens/layout_screen.dart
+  main.dart, my_app.dart, firebase_options.dart   (kept at lib/ root)
 docs/             AUDIT.md, REFACTOR_PLAN.md
 ```
 
-> `modules/` is legacy "presentation" for not-yet-migrated features. Target:
-> every feature becomes `features/<name>/{data,domain,presentation}`.
+> Empty `core` sub-areas from the spec (`services/`, `network/`, `routes/`,
+> `localization/`, `helpers/`, `extensions/`) are created only when real code
+> needs them.
 
 ## 4. Conventions
 
@@ -148,11 +163,15 @@ docs/             AUDIT.md, REFACTOR_PLAN.md
 ## 9. Technical Debt / Known Issues
 - **`SocialCubit` is still large** (app shell: nav/theme/profile/posts/users +
   comments). Comment ops + `getRepliesStream` still hit Firestore directly.
-- **God-cubit split incomplete.** Only `ChatCubit` extracted. Next:
+- **God-cubit split incomplete.** `SocialCubit` (now at
+  `features/home/presentation/cubit/social_cubit.dart`) still owns
+  posts/users/profile/nav/theme + comments. Only `ChatCubit` extracted. Next:
   `PostsCubit`, `UsersCubit`, `ProfileCubit`, `AppCubit` (nav/theme), each with
-  its own states, all provided at the root `MultiBlocProvider`.
-- **Feature move incomplete.** Only `authentication` and `chat` live under
-  `features/`. `modules/*` screens still to move.
+  its own states, all provided at the root `MultiBlocProvider`. Until then the
+  `posts`/`users`/`profile` features depend on the `home` cubit.
+- **Feature move complete.** All screens/cubits/models/repos live under
+  `features/<name>/{data,presentation}`; `modules/`, `shared/`, `layout/`,
+  `chat_details/`, `cubit/`, `models/` folders were removed.
 - `must_be_immutable` + `use_build_context_synchronously` warnings on
   `login/register/new_post/layout` screens (need StatefulWidget + `mounted`
   guards). ~10 analyzer infos/warnings remain (0 errors).
@@ -175,13 +194,12 @@ docs/             AUDIT.md, REFACTOR_PLAN.md
 1. Add `firestore.rules` + `storage.rules`, wire into `firebase.json`.
 2. Finish splitting `SocialCubit` (Posts/Users/Profile/App) + extract a
    `CommentRepository` / `CommentsCubit`.
-3. Move remaining `modules/*` into `features/*/presentation`.
-4. Convert controller-owning screens to `StatefulWidget` + dispose; guard
+3. Convert controller-owning screens to `StatefulWidget` + dispose; guard
    `BuildContext` across async gaps with `mounted`.
-5. Pagination (`limit` + `startAfter`) for feed / users / messages.
-6. Upload validation (type/size); post edit/delete; notifications screen;
+4. Pagination (`limit` + `startAfter`) for feed / users / messages.
+5. Upload validation (type/size); post edit/delete; notifications screen;
    user search.
-7. Tests: add `mocktail` + `fake_cloud_firestore`; unit-test repositories and
+6. Tests: add `mocktail` + `fake_cloud_firestore`; unit-test repositories and
    cubits; widget-test the feed states.
 
 ## 12. How future code MUST be written
